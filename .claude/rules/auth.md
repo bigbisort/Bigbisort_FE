@@ -5,7 +5,7 @@
 | Flow | Call | What is stored |
 |---|---|---|
 | Buyer / Seller password login | `AuthService.login(username, password, 'BUYER'|'SELLER')` → `POST /auth/login` | `applyLoginResponse(res, authType)`: `role` (first of `res.roles`, `ROLE_` prefix stripped), `userId`, `buyerId`+name/country/company **or** `sellerId` (falls back to `userId`) + `sellerName`, `accessToken`. |
-| Google Sign-In (buyer/seller tab) | `GoogleAuthService.renderButton(...)` → ID token → `AuthService.googleLogin(idToken, authType)` → `POST /auth/google-login` | same as above; **must check `res.accessToken`** because the backend returns 200 with only `message` on failure. |
+| Google Sign-In (buyer/seller tab) | On login load, `GoogleAuthService` calls `GET /auth/google-client-id` once, then `renderButton(...)` → ID token → `AuthService.googleLogin(idToken, authType)` → `POST /auth/google-login` | same as above; **must check `res.accessToken`** because the backend returns 200 with only `message` on failure. |
 | Admin login | `pages/admin-login` → `AuthService.loginAdmin` → `POST /api/admin/login` | `adminId`, `adminName`, `role` (ADMIN / SUPER_ADMIN / OPS), `accessToken`. |
 | Seller sign-up (auto-login) | `pages/seller-onboarding/step1-identity` → `AuthService.registerSeller` → `POST /auth/seller/sign-up` | `sellerId`, `userId`, `accessToken`, `role='SELLER'`, name/email/phone. `pages/register` does the same. |
 | OTP | `AuthService.sendOtp/verifyOtp` → `/auth/send-otp`, `/auth/validate-otp` | only `mobileVerified = true` in the step-1 component; the token returned by `validate-otp` is ignored. |

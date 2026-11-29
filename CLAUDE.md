@@ -34,7 +34,7 @@ src/
                              *-interactions, audit-log), seller-layout, seller-dashboard, seller/{products,orders,
                              payments,messages}, seller-onboarding/{onboarding-layout, step1..step4},
                              buyer-layout, buyer-dashboard/{...,service/,shared/}
-  environments/environment.ts | environment.prod.ts   apiBaseUrl, googleClientId
+  environments/environment.ts | environment.prod.ts   apiBaseUrl
   assets/
   styles.scss                global: bootstrap-icons import only
 ```

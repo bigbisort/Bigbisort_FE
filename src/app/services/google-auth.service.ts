@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { environment } from 'src/environments/environment';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from 'src/app/services/auth.service';
 
 declare global {
   interface Window {
@@ -19,6 +20,9 @@ declare global {
 })
 export class GoogleAuthService {
   private scriptPromise: Promise<void> | null = null;
+  private clientIdPromise: Promise<string> | null = null;
+
+  constructor(private auth: AuthService) {}
 
   private loadScript(): Promise<void> {
     if (window.google?.accounts?.id) {
@@ -39,6 +43,25 @@ export class GoogleAuthService {
     return this.scriptPromise;
   }
 
+  /** One request per app session. Later button renders reuse the same id. */
+  private loadClientId(): Promise<string> {
+    if (!this.clientIdPromise) {
+      this.clientIdPromise = firstValueFrom(this.auth.getGoogleClientId())
+        .then((res) => {
+          const clientId = res?.clientId?.trim();
+          if (!clientId) {
+            throw new Error('Google client id missing');
+          }
+          return clientId;
+        })
+        .catch((err) => {
+          this.clientIdPromise = null;
+          throw err;
+        });
+    }
+    return this.clientIdPromise;
+  }
+
   /**
    * Renders the Google button into the element with the given id and wires
    * `onCredential` to fire with the raw ID token once the user completes
@@ -46,8 +69,9 @@ export class GoogleAuthService {
    * initialize() is idempotent and renderButton() just redraws.
    */
   async renderButton(elementId: string, onCredential: (idToken: string) => void): Promise<void> {
+    let clientId: string;
     try {
-      await this.loadScript();
+      [clientId] = await Promise.all([this.loadClientId(), this.loadScript()]);
     } catch (err) {
       console.error('Google Sign-In unavailable:', err);
       return;
@@ -59,7 +83,7 @@ export class GoogleAuthService {
     }
 
     window.google.accounts.id.initialize({
-      client_id: environment.googleClientId,
+      client_id: clientId,
       callback: (response: { credential: string }) => onCredential(response.credential)
     });
 

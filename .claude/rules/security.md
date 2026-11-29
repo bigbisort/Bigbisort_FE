@@ -11,7 +11,7 @@ This records what exists. Where something is absent it is stated as absent — n
 
 ## Secrets and configuration
 
-- `src/environments/environment.ts` (dev) and `environment.prod.ts`: `apiBaseUrl`, `googleClientId` (a public OAuth client id). No other config files; no runtime config fetch.
+- `src/environments/environment.ts` (dev) and `environment.prod.ts`: `apiBaseUrl`. The Google client id is not stored here. Login loads it once from `GET /auth/google-client-id`, which returns the backend's `GOOGLE_CLIENT_ID`.
 - Literal in source: `services/auth.service.ts` `registerAdmin` sends header `ADMIN_SECRET: 'SUPER_SECRET_ADMIN_TOKEN_123'`. The admin login route is obscured as `/YWRtaW4=` (base64 "admin") in `app-routing.module.ts`.
 - Three services hard-code the dev API URL (`onboarding.service.ts`, `product.service.ts`, `seller.service.ts`) instead of `environment.apiBaseUrl`.
 

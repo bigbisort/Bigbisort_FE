@@ -78,6 +78,11 @@ export class AuthService {
    * describing the problem rather than an HTTP error status — callers must
    * check `res.accessToken`, not just subscribe to `error`.
    */
+  /** Public Google client id from GOOGLE_CLIENT_ID. Login calls this once before rendering the button. */
+  getGoogleClientId(): Observable<{ clientId: string }> {
+    return this.http.get<{ clientId: string }>(`${this.apiUrl}/auth/google-client-id`);
+  }
+
   googleLogin(
     idToken: string,
     authenticationType: 'BUYER' | 'SELLER' | 'ADMIN'
