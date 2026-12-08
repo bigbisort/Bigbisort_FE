@@ -114,56 +114,363 @@
   </div>
 </section>
 
+<section id="pre-harvest" class="harvest-section" aria-labelledby="harvest-title">
+  <header class="harvest-head">
+    <span class="harvest-leaf" aria-hidden="true"><i class="fas fa-leaf"></i></span>
+    <p class="harvest-eyebrow">Seasonal Pre-Harvest</p>
+    <h2 id="harvest-title">Upcoming Harvests <em>from Indian Farms</em></h2>
+    <p class="harvest-sub">
+      Get early access to premium produce by booking before harvest.<br>
+      Plan your imports, secure your supply and get the best quality from the source.
+    </p>
+  </header>
 
+  <div class="harvest-grid">
+    <article class="harvest-card" *ngFor="let h of preHarvest">
+      <div class="harvest-photo">
+        <img [src]="h.image" [alt]="h.name" loading="lazy">
+        <span class="harvest-pill"><i class="fas fa-seedling" aria-hidden="true"></i> Pre-Harvest</span>
+      </div>
+      <div class="harvest-body">
+        <div class="harvest-name">
+          <i class="fas {{ h.icon }}" aria-hidden="true"></i>
+          <div>
+            <h3>{{ h.name }}</h3>
+            <p>{{ h.varieties }}</p>
+          </div>
+        </div>
+        <div class="harvest-when">
+          <i class="bi bi-calendar3" aria-hidden="true"></i>
+          <div>
+            <span>Expected Harvest</span>
+            <strong>{{ h.window }}</strong>
+          </div>
+        </div>
+      </div>
+    </article>
 
+    <aside class="harvest-why" aria-labelledby="harvest-why-title">
+      <h3 id="harvest-why-title">Why Pre-Harvest Booking?</h3>
+      <ul>
+        <li *ngFor="let b of preHarvestBenefits">
+          <span class="harvest-why-icon" aria-hidden="true"><i class="bi {{ b.icon }}"></i></span>
+          {{ b.text }}
+        </li>
+      </ul>
+    </aside>
+  </div>
 
-<section class="features-section">
-  <h2>Why Choose Bigbisort?</h2>
-  <div class="features-grid">
-    <div class="feature-card">
-      <i class="bi bi-truck"></i>
-      <h3>Fast Delivery</h3>
-      <p>Get your orders quickly with our reliable delivery partners.</p>
+  <a routerLink="/contact" class="harvest-cta">Enquire for Pre-Harvest Supply <i class="bi bi-arrow-right"></i></a>
+</section>
+
+<section id="our-process" class="works-section" aria-labelledby="works-title">
+  <header class="works-head">
+    <span class="works-leaf" aria-hidden="true"><i class="fas fa-leaf"></i></span>
+    <p class="works-eyebrow">Our Sourcing Ecosystem</p>
+    <h2 id="works-title">How Bigbisort <em>Works</em></h2>
+    <p class="works-sub">
+      A fully managed, end-to-end sourcing and export ecosystem that connects<br>
+      Indian farmers with global buyers, ensuring quality, compliance and timely delivery.
+    </p>
+  </header>
+
+  <div class="works-grid">
+    <ng-container *ngFor="let st of worksStages; let last = last">
+      <article class="works-card">
+        <div class="works-photo"><img [src]="st.image" [alt]="st.alt" loading="lazy"></div>
+        <div class="works-body">
+          <span class="works-icon" aria-hidden="true"><i class="{{ st.icon }}"></i></span>
+          <h3>{{ st.title }}</h3>
+          <p>{{ st.text }}</p>
+        </div>
+      </article>
+      <span *ngIf="!last" class="works-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+    </ng-container>
+
+    <aside class="works-why" aria-labelledby="works-why-title">
+      <h3 id="works-why-title">Why This Works?</h3>
+      <ul>
+        <li *ngFor="let w of worksWhy">
+          <span class="works-why-icon" aria-hidden="true"><i class="{{ w.icon }}"></i></span>
+          {{ w.text }}
+        </li>
+      </ul>
+    </aside>
+  </div>
+
+  <div class="process">
+    <p class="process-tag">The Process<br>at a Glance <i class="bi bi-arrow-right" aria-hidden="true"></i></p>
+    <ol class="process-steps">
+      <li *ngFor="let p of processSteps; let i = index">
+        <span class="process-icon" aria-hidden="true"><i class="{{ p.icon }}"></i></span>
+        <strong>{{ i + 1 }}. {{ p.title }}</strong>
+        <span>{{ p.detail }}</span>
+      </li>
+    </ol>
+  </div>
+
+  <a routerLink="/register" class="works-cta">Partner With Bigbisort <i class="bi bi-arrow-right"></i></a>
+</section>
+
+<section class="choose-section" aria-labelledby="choose-title">
+  <div class="choose-inner">
+    <div class="choose-copy">
+      <p class="choose-eyebrow"><i class="fas fa-leaf" aria-hidden="true"></i> Why Choose</p>
+      <h2 id="choose-title">Bigbisort?</h2>
+      <p class="choose-sub">
+        More than an export platform &mdash; your trusted partner for sourcing high-quality Indian
+        agricultural produce, with end-to-end export support.
+      </p>
+
+      <div class="choose-grid">
+        <article class="choose-card" *ngFor="let c of chooseReasons">
+          <span class="choose-icon" aria-hidden="true"><i class="{{ c.icon }}"></i></span>
+          <div>
+            <h3>{{ c.title }}</h3>
+            <p>{{ c.text }}</p>
+          </div>
+        </article>
+      </div>
     </div>
-    <div class="feature-card">
-      <i class="bi bi-shield-check"></i>
-      <h3>Secure Transactions</h3>
-      <p>Shop confidently with end-to-end payment protection.</p>
+
+    <div class="choose-visual" aria-hidden="true">
+      <img class="choose-globe" src="assets/images/ContactUs/Glob3.jpg" alt="" loading="lazy">
+      <img class="choose-produce" src="assets/images/Home/highlights/quality.jpg" alt="" loading="lazy">
     </div>
-    <div class="feature-card">
-      <i class="bi bi-box-seam"></i>
-      <h3>Quality Products</h3>
-      <p>All products are verified and sourced from trusted sellers.</p>
+  </div>
+
+  <div class="choose-banner">
+    <p class="choose-banner-title">
+      <span class="choose-banner-badge" aria-hidden="true"><i class="bi bi-award"></i></span>
+      A Trusted Partner for<br>Global Agri Trade
+    </p>
+    <ul>
+      <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Quality Produce</li>
+      <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Reliable Process</li>
+      <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Long-Term Partnerships</li>
+    </ul>
+  </div>
+</section>
+
+<section class="reach-section" aria-labelledby="reach-title">
+  <div class="reach-inner">
+    <div class="reach-copy">
+      <p class="reach-eyebrow">Our Global Reach</p>
+      <h2 id="reach-title">From Indian Farms<br>to <em>Global Markets</em></h2>
+      <p class="reach-sub">
+        Bringing the richness of Indian agriculture to international markets through a trusted
+        and well-managed export network.
+      </p>
+      <ul class="reach-points">
+        <li *ngFor="let r of reachPoints">
+          <span class="reach-point-icon" aria-hidden="true"><i class="{{ r.icon }}"></i></span>
+          {{ r.text }}
+        </li>
+      </ul>
+    </div>
+
+    <div class="reach-globe-wrap">
+      <app-reach-globe #globe></app-reach-globe>
+    </div>
+  </div>
+
+  <div class="reach-port" aria-hidden="true">
+    <img src="assets/images/Home/reach-port.jpg" alt="" loading="lazy">
+  </div>
+
+  <div class="reach-markets">
+    <p class="reach-markets-title">
+      <i class="bi bi-globe2" aria-hidden="true"></i>
+      Current &amp;<br>Target Markets
+    </p>
+    <ul>
+      <li *ngFor="let m of reachMarkets">
+        <button type="button" (click)="globe.focusOn(m.key)" [class.is-active]="globe.activeKey === m.key"
+                [attr.aria-label]="'Show ' + m.label + ' on the globe'">
+          <span class="reach-market-icon" aria-hidden="true"><i class="fas {{ m.icon }}"></i></span>
+          {{ m.label }}
+        </button>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="qa-section" aria-labelledby="qa-title">
+  <div class="qa-top">
+    <figure class="qa-photo">
+      <img src="assets/images/Prdpage/Avo/indi.jpg" alt="Hands holding a halved avocado up for inspection" loading="lazy">
+    </figure>
+
+    <header class="qa-head">
+      <p class="qa-eyebrow">Quality Assurance</p>
+      <h2 id="qa-title">Every Product.<br><em>Carefully Assured.</em></h2>
+      <p class="qa-sub">
+        A stringent quality process to ensure that only the finest<br>
+        and export-ready produce reaches global markets.
+      </p>
+    </header>
+
+    <ul class="qa-checks">
+      <li *ngFor="let c of qaChecks">
+        <span class="qa-check-icon" aria-hidden="true"><i class="{{ c.icon }}"></i></span>
+        {{ c.text }}
+      </li>
+    </ul>
+  </div>
+
+  <h3 class="qa-process-title">Our Quality Process</h3>
+
+  <ol class="qa-steps">
+    <ng-container *ngFor="let st of qaSteps; let last = last">
+      <li class="qa-step">
+        <div class="qa-step-photo" [class.qa-step-photo--doc]="!st.image">
+          <img *ngIf="st.image" [src]="st.image" [alt]="st.alt" loading="lazy" [style.object-position]="st.position">
+          <div *ngIf="!st.image" class="qa-doc" aria-hidden="true">
+            <span class="qa-doc-clip"></span>
+            <strong>Export<br>Documentation</strong>
+            <span *ngFor="let d of qaDocs"><i class="bi bi-check-square-fill"></i> {{ d }}</span>
+          </div>
+        </div>
+        <div class="qa-step-body">
+          <h4><i class="{{ st.icon }}" aria-hidden="true"></i> {{ st.title }}</h4>
+          <p>{{ st.text }}</p>
+        </div>
+      </li>
+      <li *ngIf="!last" class="qa-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></li>
+    </ng-container>
+  </ol>
+
+  <div class="qa-covers">
+    <p class="qa-covers-title">
+      <i class="bi bi-shield-check" aria-hidden="true"></i>
+      Our Quality Assurance Covers
+    </p>
+    <ul>
+      <li *ngFor="let c of qaCovers"><i class="{{ c.icon }}" aria-hidden="true"></i> {{ c.text }}</li>
+    </ul>
+  </div>
+</section>
+
+<section class="commit-section" aria-labelledby="commit-title">
+  <div class="commit-top">
+    <figure class="commit-farmer">
+      <img src="assets/images/Prdpage/Apple/hpm.jpg" alt="Smiling Indian farmer in his orchard" loading="lazy">
+    </figure>
+
+    <header class="commit-head">
+      <p class="commit-eyebrow">Our Commitment</p>
+      <h2 id="commit-title">Growing Together.<br><em>Trading Fairly.</em></h2>
+      <p class="commit-sub">
+        We are committed to creating a sustainable and inclusive agricultural trade ecosystem that
+        empowers farmers, delivers quality to global buyers and builds long-term value for all.
+      </p>
+    </header>
+  </div>
+
+  <div class="commit-grid">
+    <article class="commit-card" *ngFor="let c of commitments">
+      <div class="commit-card-text">
+        <span class="commit-icon" aria-hidden="true"><i class="{{ c.icon }}"></i></span>
+        <div>
+          <h3>{{ c.title }}</h3>
+          <p>{{ c.text }}</p>
+        </div>
+      </div>
+      <div class="commit-card-photo"><img [src]="c.image" [alt]="c.alt" loading="lazy"></div>
+    </article>
+  </div>
+
+  <div class="commit-bar">
+    <p class="commit-bar-title">
+      <i class="fas fa-leaf" aria-hidden="true"></i>
+      A Shared Value for<br>Farmers, Buyers and the Planet
+    </p>
+    <ul>
+      <li><i class="bi bi-people" aria-hidden="true"></i> Stronger Farmer Communities</li>
+      <li><i class="fas fa-seedling" aria-hidden="true"></i> Responsible Trade</li>
+      <li><i class="bi bi-globe2" aria-hidden="true"></i> Sustainable Supply Chain</li>
+    </ul>
+  </div>
+</section>
+
+<section class="serve-section" aria-labelledby="serve-title">
+  <div class="serve-inner">
+    <div class="serve-panel">
+      <i class="fas fa-leaf serve-panel-leaf" aria-hidden="true"></i>
+      <p class="serve-eyebrow">Who We Serve</p>
+      <h2 id="serve-title">Built for Businesses.<br><em>Driven by <span>Partnerships.</span></em></h2>
+      <p class="serve-sub">
+        We work with a diverse range of global businesses that source high-quality Indian agricultural products.
+      </p>
+      <a routerLink="/register" class="serve-cta">Become a Bigbisort Partner <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="serve-board">
+      <article class="serve-tile" *ngFor="let a of audiences; let i = index" [ngClass]="'serve-tile--' + i">
+        <img [src]="a.image" [alt]="a.alt" loading="lazy">
+        <div class="serve-card">
+          <span class="serve-icon" aria-hidden="true"><i class="{{ a.icon }}"></i></span>
+          <h3>{{ a.title }}</h3>
+          <p>{{ a.text }}</p>
+          <span class="serve-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+        </div>
+      </article>
+      <div class="serve-centre" aria-hidden="true">
+        <img src="assets/images/Prdpage/Pineapple/pil.jpg" alt="" loading="lazy">
+      </div>
     </div>
   </div>
 </section>
 
-<section class="about-preview">
-  <h2>About Us</h2>
-  <p>Bigbisort connects buyers and sellers across India to ensure transparent, efficient, and fast trade of seafood and agricultural products. Join us and grow together!</p>
-  <a routerLink="/about" class="btn-secondary">Learn More</a>
-</section>
+<!-- Latest Insights: static for now; the cards, topics and "View All" become links once
+     there are insight pages to point at. -->
+<section id="insights" class="insights-section" aria-labelledby="insights-title">
+  <header class="insights-head">
+    <span class="insights-leaf" aria-hidden="true"><i class="fas fa-leaf"></i></span>
+    <p class="insights-eyebrow">Latest Insights</p>
+    <h2 id="insights-title">Markets, Harvests <em>&amp;</em> Trade Insights</h2>
+    <p class="insights-sub">
+      Stay updated with market trends, harvest updates, export guidelines and insights<br>
+      from the world of Indian agricultural trade.
+    </p>
+  </header>
 
+  <div class="insights-grid">
+    <article class="insight-featured">
+      <img src="assets/images/Home/highlights/quality.jpg" alt="Indian mangoes in a harvest basket" loading="lazy">
+      <span class="insight-badge"><i class="bi bi-star-fill" aria-hidden="true"></i> Featured</span>
+      <div class="insight-featured-body">
+        <span class="insight-tag">Market Insight</span>
+        <h3>Indian Mango Exports: Market Outlook &amp; Upcoming Season</h3>
+        <p class="insight-meta">
+          <span><i class="bi bi-calendar3" aria-hidden="true"></i> Nov 28, 2026</span>
+          <span><i class="bi bi-clock" aria-hidden="true"></i> 5 min read</span>
+        </p>
+        <span class="insight-go insight-go--gold" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+      </div>
+    </article>
 
+    <div class="insight-list">
+      <article class="insight-item" *ngFor="let n of insights">
+        <div class="insight-thumb"><img [src]="n.image" [alt]="n.alt" loading="lazy" [style.object-position]="n.position"></div>
+        <div class="insight-item-body">
+          <span class="insight-tag insight-tag--soft">{{ n.tag }}</span>
+          <h3>{{ n.title }}</h3>
+          <p class="insight-meta">
+            <span><i class="bi bi-calendar3" aria-hidden="true"></i> {{ n.date }}</span>
+            <span><i class="bi bi-clock" aria-hidden="true"></i> {{ n.read }}</span>
+          </p>
+        </div>
+        <span class="insight-go" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+      </article>
+    </div>
+  </div>
 
-<!-- TODO: swap in real seller/buyer quotes (with name + company, if they'll
-     let us use them) as soon as we have a few — specific, attributed
-     testimonials will do far more for trust here than these three. -->
-<section class="testimonials-section">
-  <h2>What Buyers &amp; Sellers Are Looking For</h2>
-  <div class="testimonials-grid">
-    <div class="testimonial-card">
-      <p>"A faster way to get fresh seafood and farm produce in front of buyers, without a middleman taking a cut."</p>
-      <h4>— Why sellers join Bigbisort</h4>
-    </div>
-    <div class="testimonial-card">
-      <p>"Buy directly from verified Indian farms, with the freshness and grading details up front."</p>
-      <h4>— Why buyers choose Bigbisort</h4>
-    </div>
-    <div class="testimonial-card">
-      <p>"Every order backed by end-to-end payment protection, from enquiry to delivery."</p>
-      <h4>— Our commitment to both sides</h4>
-    </div>
+  <div class="insights-bar">
+    <ul>
+      <li *ngFor="let t of insightTopics"><i class="{{ t.icon }}" aria-hidden="true"></i> {{ t.text }}</li>
+    </ul>
+    <span class="insights-all">View All Insights <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
   </div>
 </section>
 

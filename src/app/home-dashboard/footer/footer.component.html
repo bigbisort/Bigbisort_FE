@@ -1,46 +1,90 @@
 <footer class="footer">
+  <!-- Plantation hills fading into the green footer. -->
+  <div class="footer-hills" aria-hidden="true"></div>
+
   <div class="footer-container">
-    <!-- Company Section -->
-    <div class="footer-section">
-      <h3>Company</h3>
-      <p><strong>Bigbisort</strong></p>
-      <p>Connecting buyers and sellers worldwide with trust and transparency.</p>
-      <ul>
-        <li><a routerLink="/about">About Us</a></li>
-        <li><a routerLink="/login">Become a Seller</a></li>
+    <!-- Brand -->
+    <div class="footer-brand">
+      <a routerLink="/home" class="footer-logo">
+        <img src="assets/images/logo/logo.png" alt="" />
+        <span>
+          <strong>Bigbisort<sup>®</sup></strong>
+          <small>Import &amp; Export Pvt. Ltd.</small>
+        </span>
+      </a>
+      <p>
+        A B2B agricultural sourcing and export platform connecting Indian farmers with global buyers
+        through a trusted and managed trade ecosystem.
+      </p>
+      <!-- TODO: link these once the company's social profile URLs are confirmed. -->
+      <ul class="footer-social" aria-label="Social media">
+        <li *ngFor="let s of socials"><span [attr.aria-label]="s.label" role="img"><i class="bi {{ s.icon }}"></i></span></li>
       </ul>
     </div>
 
-    <!-- Quick Links -->
-    <div class="footer-section">
-      <h3>Quick Links</h3>
-      <ul>
-        <li><a routerLink="/products">Products</a></li>
-        <li><a routerLink="/contact">Contact Us</a></li>
+    <!-- Quick links -->
+    <nav class="footer-col" aria-labelledby="footer-links-title">
+      <h3 id="footer-links-title">Quick Links</h3>
+      <ul class="footer-links">
+        <li *ngFor="let l of quickLinks">
+          <a [routerLink]="l.path" [fragment]="l.fragment">{{ l.label }} <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Offerings -->
+    <div class="footer-col">
+      <h3>Our Offerings</h3>
+      <ul class="footer-icon-list">
+        <li *ngFor="let o of offerings"><i class="{{ o.icon }}" aria-hidden="true"></i> {{ o.text }}</li>
       </ul>
     </div>
 
-    <!-- Contact -->
-    <div class="footer-section">
-      <h3>Contact</h3>
-      <p>📍 # 269 Anbalagan nagar Kambar Street, Minjur ,Chennai-601203</p>
-      <p>📧 <a href="mailto:contact@bigbisort.com">contact&#64;bigbisort.com</a></p>
-      <p>📞 <a routerLink="/contact" fragment="contact-form">Send us a message</a></p>
+    <!-- Target markets, over a faint dotted world map -->
+    <div class="footer-col footer-markets">
+      <h3>Target Markets</h3>
+      <ul class="footer-icon-list">
+        <li *ngFor="let m of markets"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> {{ m }}</li>
+      </ul>
     </div>
 
     <!-- Newsletter -->
-    <div class="footer-section">
-      <h3>Newsletter</h3>
-      <p>Subscribe to our newsletter</p>
-      <form *ngIf="!newsletterSubmitted" (ngSubmit)="subscribeNewsletter()">
-        <input type="email" name="newsletterEmail" [(ngModel)]="newsletterEmail" placeholder="Your email address" required />
-        <button type="submit">Subscribe</button>
+    <div class="footer-col footer-news">
+      <h3>Stay Updated</h3>
+      <p>Get market insights, harvest updates and export opportunities from Bigbisort.</p>
+      <form *ngIf="!newsletterSubmitted" class="footer-form" (ngSubmit)="subscribeNewsletter()">
+        <i class="bi bi-envelope" aria-hidden="true"></i>
+        <input type="email" name="newsletterEmail" [(ngModel)]="newsletterEmail" placeholder="Enter your email"
+               aria-label="Email address" required />
+        <button type="submit" aria-label="Subscribe"><i class="bi bi-arrow-right"></i></button>
       </form>
-      <p *ngIf="newsletterSubmitted">Thanks — you're on the list!</p>
+      <p *ngIf="newsletterSubmitted" class="footer-thanks"><i class="bi bi-check-circle-fill"></i> Thanks — you're on the list!</p>
     </div>
   </div>
 
+  <ul class="footer-values">
+    <li *ngFor="let v of values"><i class="{{ v.icon }}" aria-hidden="true"></i> {{ v.text }}</li>
+  </ul>
+
   <div class="footer-bottom">
-    <p>© Bigbisort {{ currentYear }}. All rights reserved.</p>
+    <p>© {{ currentYear }} Bigbisort Import &amp; Export Pvt. Ltd. All rights reserved.</p>
+    <!-- TODO: link these once the policy pages exist. -->
+    <ul class="footer-legal">
+      <li>Privacy Policy</li>
+      <li>Terms of Use</li>
+      <li>Cookie Policy</li>
+    </ul>
   </div>
+
+  <!-- Gold wave along the bottom edge. -->
+  <svg class="footer-wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 30 C 240 6, 480 6, 720 22 S 1200 40, 1440 12" fill="none" stroke="url(#footerWaveGold)" stroke-width="3" />
+    <defs>
+      <linearGradient id="footerWaveGold" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#c5922e" stop-opacity="0.2" />
+        <stop offset="0.5" stop-color="#e2bf6d" />
+        <stop offset="1" stop-color="#c5922e" stop-opacity="0.2" />
+      </linearGradient>
+    </defs>
+  </svg>
 </footer>

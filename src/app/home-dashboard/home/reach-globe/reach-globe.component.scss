@@ -1,0 +1,29 @@
+:host {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.globe-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: pan-y;
+
+  &:active { cursor: grabbing; }
+}
+
+.globe-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+
+  i { margin-right: 0.3rem; color: var(--bb-gold-300); }
+}
