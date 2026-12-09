@@ -3,10 +3,11 @@
   <aside class="admin-sidebar">
     <!-- Brand -->
     <div class="sidebar-brand">
-      <div class="brand-icon">
-        <img src="assets/images/logo/logo.png" alt="Bigbisort" class="brand-logo" />
-      </div>
-      <span class="brand-text">Bigbisort</span>
+      <img src="assets/images/logo/logo.png" alt="" class="brand-mark" />
+      <span class="brand-text">
+        <span class="brand-name">Bigbisort<sup>®</sup></span>
+        <span class="brand-tag">Import &amp; Export Pvt. Ltd.</span>
+      </span>
     </div>
 
     <!-- Menu Items -->
@@ -39,23 +40,8 @@
     <header class="admin-topbar">
       <div class="topbar-left">
         <h1 class="page-title">Admin Dashboard</h1>
-        <p class="page-subtitle">Internal operational hub for Bigbisort.</p>
       </div>
       <div class="topbar-right">
-        <div class="search-wrapper">
-          <i class="bi bi-search search-icon"></i>
-          <input
-            type="text"
-            class="search-input"
-            placeholder="Search for seller, buyer, product..."
-            [(ngModel)]="searchQuery"
-            (keyup.enter)="onSearch()"
-          />
-        </div>
-        <div class="notification-bell" (click)="null">
-          <i class="bi bi-bell-fill"></i>
-          <span class="notification-badge" *ngIf="notificationCount > 0">{{ notificationCount }}</span>
-        </div>
         <div class="user-menu-wrapper">
           <div class="user-trigger" (click)="toggleUserMenu()">
             <span class="user-greeting">{{ adminName }}</span>

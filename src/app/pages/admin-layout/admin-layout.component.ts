@@ -27,7 +27,6 @@ export class AdminLayoutComponent {
   ];
 
   notificationCount = 5;
-  searchQuery = '';
   showUserMenu = false;
 
   constructor(
@@ -53,10 +52,6 @@ export class AdminLayoutComponent {
 
   isActiveRoute(route: string): boolean {
     return this.router.url.startsWith(route);
-  }
-
-  onSearch(): void {
-    console.log('🔍 Search:', this.searchQuery);
   }
 
   toggleUserMenu(): void {

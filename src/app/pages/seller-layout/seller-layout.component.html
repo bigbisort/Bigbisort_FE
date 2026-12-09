@@ -1,35 +1,13 @@
 <div class="seller-layout-container">
-  <!-- Top Header -->
-  <header class="seller-header">
-    <div class="header-left">
-      <div class="logo-area">
-        <div class="logo-box">B</div>
-        <span class="brand-name">Biggisort</span>
-      </div>
-      <span class="current-page">Dashboard</span>
+  <aside class="seller-sidebar">
+    <div class="logo-area">
+      <img src="assets/images/logo/logo.png" alt="" class="brand-mark" />
+      <span class="brand-text">
+        <span class="brand-name">Bigbisort<sup>®</sup></span>
+        <span class="brand-tag">Import &amp; Export Pvt. Ltd.</span>
+      </span>
     </div>
-
-    <div class="header-right">
-      <i class="bi bi-bell-fill mx-3 text-warning"></i>
-      <span class="user-greeting">Hello, {{ sellerName }}!</span>
-      <div class="user-menu-wrapper">
-        <div class="user-avatar" (click)="toggleUserMenu()">
-          <i class="bi bi-person-fill"></i>
-        </div>
-        <div class="user-dropdown" *ngIf="showUserMenu">
-          <button class="logout-option" (click)="logout()">
-            <i class="bi bi-box-arrow-right"></i> Logout
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Body -->
-  <div class="seller-body">
-    <!-- Sidebar -->
-    <aside class="seller-sidebar">
-      <nav>
+    <nav>
         <a routerLink="/seller/dashboard" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}">
           <i class="bi bi-bar-chart-fill"></i> Dashboard
         </a>
@@ -45,10 +23,39 @@
         <a routerLink="/seller/messages" routerLinkActive="active-link">
           <i class="bi bi-chat-dots-fill"></i> Messages
         </a>
-      </nav>
-    </aside>
+    </nav>
 
-    <!-- Main Content -->
+    <div class="sidebar-user">
+      <div class="user-avatar-badge">
+        <span>{{ (sellerName || 'Seller').charAt(0).toUpperCase() }}</span>
+      </div>
+      <div class="user-info">
+        <span class="user-name">{{ sellerName || 'Seller' }}</span>
+        <span class="user-role">Seller</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="seller-body">
+    <header class="seller-header">
+      <div class="header-left">
+        <h1 class="page-title">Seller Dashboard</h1>
+      </div>
+      <div class="header-right">
+        <span class="user-greeting">Hello, {{ sellerName }}!</span>
+        <div class="user-menu-wrapper">
+          <div class="user-avatar" (click)="toggleUserMenu()">
+            <i class="bi bi-person-fill"></i>
+          </div>
+          <div class="user-dropdown" *ngIf="showUserMenu">
+            <button class="logout-option" (click)="logout()">
+              <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
     <main class="seller-main-content">
       <router-outlet></router-outlet>
     </main>

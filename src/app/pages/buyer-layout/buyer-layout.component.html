@@ -1,11 +1,11 @@
 <div class="buyer-layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="mark">B</div>
-      <div>
-        <div class="name">BIGBISORT</div>
-        <div class="sub">IMPORT &amp; EXPORT PVT LTD</div>
-      </div>
+      <img src="assets/images/logo/logo.png" alt="" class="brand-mark" />
+      <span class="brand-text">
+        <span class="brand-name">Bigbisort<sup>®</sup></span>
+        <span class="brand-tag">Import &amp; Export Pvt. Ltd.</span>
+      </span>
     </div>
 
     <nav>
@@ -39,14 +39,24 @@
       <div class="tag">🌾 Our Promise</div>
       <p>Connecting global buyers with trusted Indian farmers for quality and reliability.</p>
     </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar-badge">
+        <span>{{ (buyerName || 'Buyer').charAt(0).toUpperCase() }}</span>
+      </div>
+      <div class="user-info">
+        <span class="user-name">{{ buyerName || 'Buyer' }}</span>
+        <span class="user-role">Buyer</span>
+      </div>
+    </div>
   </aside>
 
   <div class="main">
     <div class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Buyer Dashboard</h1>
+      </div>
       <div class="top-right">
-        <div class="bell">
-          🔔<span class="dot" *ngIf="notificationCount > 0">{{ notificationCount }}</span>
-        </div>
         <div class="user-menu-wrapper">
           <div class="profile" (click)="toggleUserMenu()">
             <div class="avatar">{{ initials }}</div>
