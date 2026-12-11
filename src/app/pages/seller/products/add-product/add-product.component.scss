@@ -155,7 +155,9 @@ $error-red: #C62828;
       transition: 0.2s; border: 1px solid transparent; background: white;
       &:hover { border-color: $primary-green; }
       &.row-zone { display: flex; align-items: center; justify-content: center; padding: 12px; }
-      &.error { border-color: $error-red; }
+      &.error { border: 1px solid $error-red; }
+    }
+    .error-msg { color: $error-red; font-size: 13px; font-weight: 600; margin-top: 8px; }
 
       .up-content {
         .up-icon { font-size: 32px; color: $primary-green; margin-bottom: 8px; }
@@ -173,7 +175,6 @@ $error-red: #C62828;
         .btn-remove { position: absolute; top: -10px; right: -10px; background: $error-red; color: white; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer;}
         &.row-preview { display: flex; align-items: center; gap: 16px; margin: 0; .btn-remove { position: static; width: auto; height: auto; border-radius: 4px; padding: 4px 10px; } }
       }
-    }
   }
 
   /* Footer Actions */
@@ -183,9 +184,70 @@ $error-red: #C62828;
     button { padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
     .btn-secondary { background: white; border: 1.5px solid #ccc; color: $text-dark; }
     .right-actions {
-      display: flex; gap: 16px;
+      display: flex; gap: 16px; align-items: flex-start;
       .btn-outline { background: white; border: 1.5px solid $primary-green; color: $primary-green; }
+      .submit-block { display: flex; flex-direction: column; align-items: flex-end; }
       .btn-primary-yellow { background: $accent-yellow; border: none; color: white; &:disabled { opacity: 0.7; cursor: not-allowed; } }
+      .submit-error { margin: 8px 0 0; color: $error-red; font-size: 13px; font-weight: 600; text-align: right; }
+    }
+  }
+
+  .override-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 46, 33, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 24px;
+  }
+
+  .override-dialog {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+
+    h2 {
+      margin: 0;
+      background: $primary-green;
+      color: white;
+      padding: 16px 20px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0;
+      padding: 20px;
+      color: $text-dark;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 0 20px 20px;
+
+      button {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .btn-secondary { background: white; border: 1.5px solid #ccc; color: $text-dark; }
+      .btn-primary-yellow {
+        background: $accent-yellow;
+        border: none;
+        color: white;
+        &:disabled { opacity: 0.7; cursor: not-allowed; }
+      }
     }
   }
 }

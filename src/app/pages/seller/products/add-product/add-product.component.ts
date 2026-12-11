@@ -101,6 +101,9 @@ export class AddProductComponent implements OnInit {
 
   isSubmitting = false;
   errors: any = {};
+  submitError = '';
+  showOverrideDialog = false;
+  private pendingPayload: any = null;
 
   constructor(
     private onboardingService: OnboardingService,
@@ -211,44 +214,46 @@ export class AddProductComponent implements OnInit {
     this.unit = unit;
   }
 
+  private readonly maxImageBytes = 15 * 1024 * 1024;
+  private readonly maxVideoBytes = 50 * 1024 * 1024;
+
   // File Handlers
-  onImageSelected(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      if (file.size > 15 * 1024 * 1024) {
-         this.errors.image = 'File too large (max 15MB)';
-         return;
-      }
-      this.productImage = file;
-      this.errors.image = null;
-      this.getBase64(file).then(data => this.productImageBase64 = data as string);
-    }
+  onImageSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (this.rejectOversized(file, this.maxImageBytes, 'image', input)) return;
+    this.productImage = file;
+    this.errors.image = null;
+    this.getBase64(file).then(data => this.productImageBase64 = data as string);
   }
 
-  onVideoSelected(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      if (file.size > 50 * 1024 * 1024) {
-         this.errors.video = 'File too large (max 50MB)';
-         return;
-      }
-      this.productVideo = file;
-      this.errors.video = null;
-      this.getBase64(file).then(data => this.productVideoBase64 = data as string);
-    }
+  onVideoSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (this.rejectOversized(file, this.maxVideoBytes, 'video', input)) return;
+    this.productVideo = file;
+    this.errors.video = null;
+    this.getBase64(file).then(data => this.productVideoBase64 = data as string);
   }
 
-  onFarmImageSelected(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      if (file.size > 15 * 1024 * 1024) {
-         this.errors.farmImage = 'File too large (max 15MB)';
-         return;
-      }
-      this.farmImage = file;
-      this.errors.farmImage = null;
-      this.getBase64(file).then(data => this.farmImageBase64 = data as string);
-    }
+  onFarmImageSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (this.rejectOversized(file, this.maxImageBytes, 'farmImage', input)) return;
+    this.farmImage = file;
+    this.errors.farmImage = null;
+    this.getBase64(file).then(data => this.farmImageBase64 = data as string);
+  }
+
+  private rejectOversized(file: File, maxBytes: number, errorKey: 'image' | 'video' | 'farmImage', input: HTMLInputElement): boolean {
+    if (file.size <= maxBytes) return false;
+    const kind = errorKey === 'video' ? 'video' : 'image';
+    this.errors[errorKey] = `This ${kind} is beyond the maximum size accepted.`;
+    input.value = '';
+    return true;
   }
 
   getBase64(file: File): Promise<string | ArrayBuffer | null> {
@@ -261,21 +266,44 @@ export class AddProductComponent implements OnInit {
   }
 
   // Submission
+  private missingRequiredFields(): string[] {
+    const missing: string[] = [];
+    if (!this.category) missing.push('Product Category');
+    if (!this.productName) missing.push('Product Name');
+    if (!this.productVariety) missing.push('Product Variety');
+    if (!this.harvestYear) missing.push('Year');
+    if (!this.harvestMonth) missing.push('Month');
+    if (!this.harvestDay) missing.push('Day');
+    if (!this.quantity || this.quantity <= 0) missing.push('Estimated Quantity');
+    if (!this.grade) missing.push('Grade');
+    if (!this.packaging) missing.push('Package Type');
+    if (!this.productImageBase64) missing.push('Product Images');
+    return missing;
+  }
+
   validate(): boolean {
     this.errors = {};
-    let isValid = true;
-    
-    if (!this.category) { this.errors.category = 'Category is required'; isValid = false; }
-    if (!this.productName) { this.errors.productName = 'Product Name is required'; isValid = false; }
-    if (!this.productVariety) { this.errors.productVariety = 'Product Variety is required'; isValid = false; }
-    if (!this.harvestYear) { this.errors.harvestYear = 'Required'; isValid = false; }
-    if (!this.harvestMonth) { this.errors.harvestMonth = 'Required'; isValid = false; }
-    if (!this.harvestDay) { this.errors.harvestDay = 'Required'; isValid = false; } // Fallback to 1 if needed
-    if (!this.quantity || this.quantity <= 0) { this.errors.quantity = 'Invalid quantity'; isValid = false; }
-    if (!this.grade) { this.errors.grade = 'Grade is required'; isValid = false; }
-    if (!this.productImageBase64) { this.errors.image = 'At least 1 product image is required'; isValid = false; }
+    const missing = this.missingRequiredFields();
 
-    return isValid;
+    if (!this.category) this.errors.category = 'Category is required';
+    if (!this.productName) this.errors.productName = 'Product Name is required';
+    if (!this.productVariety) this.errors.productVariety = 'Product Variety is required';
+    if (!this.harvestYear) this.errors.harvestYear = 'Required';
+    if (!this.harvestMonth) this.errors.harvestMonth = 'Required';
+    if (!this.harvestDay) this.errors.harvestDay = 'Required';
+    if (!this.quantity || this.quantity <= 0) this.errors.quantity = 'Invalid quantity';
+    if (!this.grade) this.errors.grade = 'Grade is required';
+    if (!this.productImageBase64) this.errors.image = 'At least 1 product image is required';
+
+    if (missing.length > 1) {
+      this.submitError = 'Required fields are empty';
+    } else if (missing.length === 1) {
+      this.submitError = `${missing[0]} fields is empty, kindly fill the fields to proceeds`;
+    } else {
+      this.submitError = '';
+    }
+
+    return missing.length === 0;
   }
 
   cancel() {
@@ -308,20 +336,64 @@ export class AddProductComponent implements OnInit {
   }
 
   submit(status: string) {
+    if (this.isSubmitting || this.showOverrideDialog) {
+      return;
+    }
     this.isSubmitting = true;
-    const sellerId = sessionStorage.getItem('sellerId') || 'temp-seller'; // fallback if null
-
-    // Date formatting matching step4 "2026-03-29"
-    let hardvestDate = null;
-    if (this.harvestYear && this.harvestMonth && this.harvestDay) {
-       hardvestDate = `${this.harvestYear}-${this.getMonthNumber(this.harvestMonth)}-${this.harvestDay}`;
-    } else {
-       hardvestDate = '2026-01-01'; // draft fallback
+    this.submitError = '';
+    const payload = this.buildPayload();
+    const sellerId = sessionStorage.getItem('sellerId');
+    if (!sellerId || !this.productName.trim()) {
+      this.sendProduct(payload);
+      return;
     }
 
-    const payload = {
+    this.productService.productExists(sellerId, this.productName.trim()).subscribe({
+      next: (res) => {
+        if (res?.exists) {
+          this.pendingPayload = payload;
+          this.isSubmitting = false;
+          this.showOverrideDialog = true;
+          return;
+        }
+        this.sendProduct(payload);
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.submitError = 'Could not check whether this product already exists. Nothing was saved.';
+      }
+    });
+  }
+
+  confirmOverride() {
+    if (!this.pendingPayload || this.isSubmitting) {
+      return;
+    }
+    this.pendingPayload.overrideExisting = true;
+    this.showOverrideDialog = false;
+    this.isSubmitting = true;
+    this.sendProduct(this.pendingPayload);
+  }
+
+  cancelOverride() {
+    this.showOverrideDialog = false;
+    this.pendingPayload = null;
+    this.isSubmitting = false;
+  }
+
+  private buildPayload() {
+    const sellerId = sessionStorage.getItem('sellerId') || 'temp-seller';
+    let hardvestDate = null;
+    if (this.harvestYear && this.harvestMonth && this.harvestDay) {
+      hardvestDate = `${this.harvestYear}-${this.getMonthNumber(this.harvestMonth)}-${this.harvestDay}`;
+    } else {
+      hardvestDate = '2026-01-01';
+    }
+
+    return {
       id: sellerId,
       authenticationType: 'SELLER',
+      overrideExisting: false,
       productRequestBeanList: [{
         productName: this.productName,
         category: this.category,
@@ -340,21 +412,21 @@ export class AddProductComponent implements OnInit {
         }]
       }]
     };
+  }
 
-    // The backend uses /product/add for both
+  private sendProduct(payload: any) {
     this.productService.addProduct(payload).subscribe({
       next: () => {
         this.isSubmitting = false;
-        // The mock backend doesn't take status yet inside product add, wait! We added status filters but the creation API expects PENDING_APPROVAL.
-        // Post product it defaults to PENDING_APPROVAL unless modified. 
+        this.pendingPayload = null;
         this.router.navigate(['/seller/products']);
       },
       error: (err) => {
         this.isSubmitting = false;
+        this.pendingPayload = null;
         console.error(err);
         alert('Failed to save product');
       }
     });
-
   }
 }

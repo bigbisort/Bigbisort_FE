@@ -44,9 +44,9 @@
       <div class="topbar-right">
         <div class="user-menu-wrapper">
           <div class="user-trigger" (click)="toggleUserMenu()">
-            <span class="user-greeting">{{ adminName }}</span>
+            <span class="user-greeting">Hello, {{ adminName }}!</span>
             <div class="avatar-menu">
-              <span>{{ adminName.charAt(0).toUpperCase() }}</span>
+              <i class="bi bi-person-fill"></i>
             </div>
           </div>
           <div class="user-dropdown" *ngIf="showUserMenu">

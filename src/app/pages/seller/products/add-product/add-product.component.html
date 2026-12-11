@@ -181,7 +181,7 @@
 
           <div class="upload-card">
             <label>Product Video <span class="optional">(optional)</span></label>
-            <div class="upload-zone" (click)="vidInput.click()">
+            <div class="upload-zone" [class.error]="errors.video" (click)="vidInput.click()">
               <input #vidInput type="file" hidden accept="video/*" (change)="onVideoSelected($event)">
               <div *ngIf="!productVideoBase64" class="up-content">
                 <div class="up-icon">🎬</div>
@@ -193,12 +193,13 @@
                 <button class="btn-remove" (click)="productVideo = null; productVideoBase64 = null; $event.stopPropagation()">✕</button>
               </div>
             </div>
+            <div class="error-msg" *ngIf="errors.video">{{errors.video}}</div>
           </div>
         </div>
 
         <div class="upload-card mt-2 farm-card">
           <label>Farm / Packing Images <span class="optional">(optional)</span></label>
-          <div class="upload-zone row-zone" (click)="farmInput.click()">
+          <div class="upload-zone row-zone" [class.error]="errors.farmImage" (click)="farmInput.click()">
             <input #farmInput type="file" hidden accept="image/*" (change)="onFarmImageSelected($event)">
             <div *ngIf="!farmImageBase64" class="up-content flex-row">
               <div class="up-icon inline">⬆️</div>
@@ -209,6 +210,7 @@
               <button class="btn-remove" (click)="farmImageBase64 = null; $event.stopPropagation()">✕ Remove</button>
             </div>
           </div>
+          <div class="error-msg" *ngIf="errors.farmImage">{{errors.farmImage}}</div>
         </div>
 
       </div>
@@ -220,9 +222,23 @@
     <button class="btn-secondary" (click)="cancel()">Cancel</button>
     <div class="right-actions">
       <button class="btn-outline" (click)="saveAsDraft()">Save as Draft</button>
-      <button class="btn-primary-yellow" [disabled]="isSubmitting" (click)="submitForReview()">
-        {{isSubmitting ? 'Submitting...' : 'Submit for Review \u2192'}}
-      </button>
+      <div class="submit-block">
+        <button class="btn-primary-yellow" [disabled]="isSubmitting" (click)="submitForReview()">
+          {{isSubmitting ? 'Submitting...' : 'Submit for Review \u2192'}}
+        </button>
+        <p class="submit-error" *ngIf="submitError">{{ submitError }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="override-backdrop" *ngIf="showOverrideDialog" (click)="cancelOverride()">
+    <div class="override-dialog" role="dialog" aria-modal="true" aria-labelledby="override-title" (click)="$event.stopPropagation()">
+      <h2 id="override-title">Product already exists</h2>
+      <p><strong>{{ productName }}</strong> is already in your products. Would you like to override the existing information with the new details?</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" (click)="cancelOverride()">Cancel</button>
+        <button type="button" class="btn-primary-yellow" [disabled]="isSubmitting" (click)="confirmOverride()">Yes, update</button>
+      </div>
     </div>
   </div>
 </div>

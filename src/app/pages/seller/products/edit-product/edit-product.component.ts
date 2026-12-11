@@ -200,14 +200,18 @@ export class EditProductComponent implements OnInit {
   }
 
   // File Handlers
-  onImageSelected(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      if (file.size > 15 * 1024 * 1024) { this.errors.image = 'Max 15MB'; return; }
-      this.productImage = file;
-      this.errors.image = null;
-      this.getBase64(file).then(data => this.productImageBase64 = data as string);
+  onImageSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (file.size > 15 * 1024 * 1024) {
+      this.errors.image = 'This image is beyond the maximum size accepted.';
+      input.value = '';
+      return;
     }
+    this.productImage = file;
+    this.errors.image = null;
+    this.getBase64(file).then(data => this.productImageBase64 = data as string);
   }
 
   onVideoSelected(event: any) {

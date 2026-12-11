@@ -39,6 +39,13 @@ export class ProductService {
     return this.http.post(`${this.apiUrl}/add`, payload);
   }
 
+  productExists(sellerId: string, productName: string): Observable<{ exists: boolean }> {
+    const params = new HttpParams()
+      .set('sellerId', sellerId)
+      .set('productName', productName);
+    return this.http.get<{ exists: boolean }>(`${this.apiUrl}/exists`, { params });
+  }
+
   updateProduct(productId: string, payload: any): Observable<any> {
     return this.http.put(`${this.apiUrl}/update/${productId}`, payload);
   }

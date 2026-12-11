@@ -147,6 +147,7 @@ $error-red: #C62828;
         .btn-remove { position: absolute; top: -10px; right: 0px; background: $error-red; color: white; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer;}
       }
     }
+    .error-msg { color: $error-red; font-size: 13px; font-weight: 600; margin-top: 8px; }
   }
 
   /* Footer Actions */

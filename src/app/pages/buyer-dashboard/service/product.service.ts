@@ -39,8 +39,12 @@ export class ProductService {
     return this.http.get<Product>(`${this.apiUrl}/${productId}`);
   }
 
-  getRecommendedProducts(limit: number = 4): Observable<Product[]> {
-    return this.http.get<Product[]>(`${this.apiUrl}/recommended`, { params: { limit } });
+  getRecommendedProducts(limit: number = 5, buyerId?: string | null): Observable<Product[]> {
+    let params = new HttpParams().set('limit', limit);
+    if (buyerId) {
+      params = params.set('buyerId', buyerId);
+    }
+    return this.http.get<Product[]>(`${this.apiUrl}/recommended`, { params });
   }
 
   getCategoryDropdown(): Observable<string[]> {

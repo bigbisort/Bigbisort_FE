@@ -30,15 +30,7 @@
       <span class="nav-item disabled">
         <span class="ic">▤</span> Documents &amp; Compliance
       </span>
-      <span class="nav-item disabled">
-        <span class="ic">⚙</span> Account Settings
-      </span>
     </nav>
-
-    <div class="promo">
-      <div class="tag">🌾 Our Promise</div>
-      <p>Connecting global buyers with trusted Indian farmers for quality and reliability.</p>
-    </div>
 
     <div class="sidebar-user">
       <div class="user-avatar-badge">
@@ -59,10 +51,9 @@
       <div class="top-right">
         <div class="user-menu-wrapper">
           <div class="profile" (click)="toggleUserMenu()">
-            <div class="avatar">{{ initials }}</div>
-            <div class="who">
-              <div class="nm">{{ buyerName || 'Buyer' }}</div>
-              <div class="rl">Buyer</div>
+            <span class="user-greeting">Hello, {{ buyerName || 'Buyer' }}!</span>
+            <div class="avatar">
+              <i class="bi bi-person-fill"></i>
             </div>
           </div>
           <div class="user-dropdown" *ngIf="showUserMenu">

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
-import { BuyerService, BuyerDashboardSummary, MarketHighlight } from 'src/app/services/buyer.service';
+import { BuyerService, BuyerDashboardSummary } from 'src/app/services/buyer.service';
 import { ProductService } from './service/product.service';
 import { WatchListService } from './service/watch-list.service';
 import { Product } from './buyersproducts/product.model';
@@ -15,21 +15,17 @@ import { getProductDisplay, getTagLabel, getTagColor } from './shared/product-di
 })
 export class BuyerDashboardComponent implements OnInit {
 
-  buyerName = '';
-  buyerCompany = '';
-  buyerCountry = '';
   buyerId: string | null = null;
 
   summary: BuyerDashboardSummary | null = null;
   recommendedProducts: Product[] = [];
-  marketHighlights: MarketHighlight[] = [];
   savedProductIds = new Set<string>();
 
   quickActions = [
-    { icon: '🛍', label: 'Browse Products', description: 'Explore a wide range of agri products from India.', colorClass: 'q1' },
-    { icon: '📄', label: 'Request Quote', description: 'Get the best price for your requirements.', colorClass: 'q2' },
-    { icon: '💬', label: 'Contact Support', description: "We're here to help you anytime.", colorClass: 'q3' },
-    { icon: '📍', label: 'Track Shipments', description: 'Track your orders and shipments in real-time.', colorClass: 'q4' },
+    { icon: '🛍', label: 'Browse Products', description: 'Explore a wide range of agri products from India.', colorClass: 'q1', route: '/buyer/explore' },
+    { icon: '📄', label: 'Request Quote', description: 'Get the best price for your requirements.', colorClass: 'q2', route: '/buyer/messages' },
+    { icon: '💬', label: 'Contact Support', description: "We're here to help you anytime.", colorClass: 'q3', route: '/buyer/messages' },
+    { icon: '📍', label: 'Track Shipments', description: 'Track your orders and shipments in real-time.', colorClass: 'q4', route: '/buyer/orders' },
   ];
 
   constructor(
@@ -41,9 +37,6 @@ export class BuyerDashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.buyerName = this.authService.getBuyerName() || 'Buyer';
-    this.buyerCompany = this.authService.getBuyerCompany() || '';
-    this.buyerCountry = this.authService.getBuyerCountry() || '';
     this.buyerId = this.authService.getBuyerId();
 
     if (this.buyerId) {
@@ -58,23 +51,18 @@ export class BuyerDashboardComponent implements OnInit {
       });
     }
 
-    this.productService.getRecommendedProducts(4).subscribe({
-      next: (products) => (this.recommendedProducts = products),
-      error: () => (this.recommendedProducts = [])
-    });
+    this.loadRecommendedProducts();
+  }
 
-    this.buyerService.getMarketHighlights(5).subscribe({
-      next: (highlights) => (this.marketHighlights = highlights),
-      error: () => (this.marketHighlights = [])
+  private loadRecommendedProducts(): void {
+    this.productService.getRecommendedProducts(5, this.buyerId).subscribe({
+      next: (products) => (this.recommendedProducts = products.slice(0, 5)),
+      error: () => (this.recommendedProducts = [])
     });
   }
 
   display(product: Product) {
     return getProductDisplay(product.productName, product.category);
-  }
-
-  marketIcon(highlight: MarketHighlight): string {
-    return getProductDisplay(highlight.productName, highlight.category).icon;
   }
 
   tagLabel(product: Product): string {
@@ -96,6 +84,7 @@ export class BuyerDashboardComponent implements OnInit {
     if (this.isSaved(product)) {
       this.watchListService.removeFromWatchList(this.buyerId, product.productId).subscribe(() => {
         this.savedProductIds.delete(product.productId);
+        this.loadRecommendedProducts();
       });
     } else {
       this.watchListService.addToWatchList({
@@ -104,6 +93,7 @@ export class BuyerDashboardComponent implements OnInit {
         productName: product.productName
       }).subscribe(() => {
         this.savedProductIds.add(product.productId);
+        this.recommendedProducts = this.recommendedProducts.filter(item => item.productId !== product.productId);
       });
     }
   }
@@ -117,11 +107,6 @@ export class BuyerDashboardComponent implements OnInit {
   moqLabel(product: Product): string {
     const variety = product.varietiesList?.[0];
     return variety?.moq != null ? `Min. Order: ${variety.moq} MT` : '';
-  }
-
-  sparklineHeight(value: number, values: number[]): number {
-    const max = Math.max(...values, 1);
-    return Math.max(10, Math.round((value / max) * 100));
   }
 
   navigateToExplore(): void {

@@ -1,13 +1,4 @@
 <div class="dash-content">
-  <div class="headline">
-    <div>
-      <h1>Welcome back, {{ buyerName }}! 👋</h1>
-      <div class="loc" *ngIf="buyerCompany || buyerCountry">
-        {{ buyerCompany }}<span *ngIf="buyerCompany && buyerCountry">&nbsp;•&nbsp;</span>{{ buyerCountry }}
-      </div>
-    </div>
-  </div>
-
   <div class="banner">
     <div>
       <h2>Direct Sourcing. Premium Quality. Better Prices.</h2>
@@ -72,47 +63,14 @@
   <div class="lower-grid">
     <div class="panel no-margin">
       <div class="panel-head">
-        <h3>Market Highlights</h3>
-        <a href="javascript:void(0)" (click)="navigateToExplore()">View All ›</a>
-      </div>
-      <div class="panel-body">
-        <table *ngIf="marketHighlights.length > 0">
-          <thead>
-            <tr><th>Product</th><th>Trend</th><th>Price Trend (30D)</th></tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let highlight of marketHighlights">
-              <td>{{ marketIcon(highlight) }} {{ highlight.productName }}</td>
-              <td [class.trend-up]="highlight.trendPercentage >= 0" [class.trend-down]="highlight.trendPercentage < 0">
-                {{ highlight.trendPercentage >= 0 ? '↑ +' : '↓ ' }}{{ highlight.trendPercentage }}%
-              </td>
-              <td>
-                <div class="sparkline">
-                  <div class="bar"
-                       *ngFor="let value of highlight.sparklineValues"
-                       [class.up]="highlight.trendPercentage >= 0"
-                       [class.down]="highlight.trendPercentage < 0"
-                       [style.height.%]="sparklineHeight(value, highlight.sparklineValues)"></div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="empty-state" *ngIf="marketHighlights.length === 0">Market data will appear here once available.</div>
-        <div class="updated" *ngIf="marketHighlights.length > 0">Market data updated recently</div>
-      </div>
-    </div>
-
-    <div class="panel no-margin">
-      <div class="panel-head">
         <h3>Quick Actions</h3>
       </div>
       <div class="panel-body">
         <div class="quick-actions">
-          <div class="qa-item" *ngFor="let action of quickActions">
+          <a class="qa-item" *ngFor="let action of quickActions" [routerLink]="action.route">
             <div class="qic" [ngClass]="action.colorClass">{{ action.icon }}</div>
             <div class="qt"><div class="h">{{ action.label }}</div><div class="d">{{ action.description }}</div></div>
-          </div>
+          </a>
         </div>
       </div>
     </div>
