@@ -1,78 +1,297 @@
 <div class="audit-log-page">
   <div class="page-header">
-    <h2>Audit Logs</h2>
-    <p class="subtitle">Login activity across Buyer, Seller, and Admin portals — success and failed attempts.</p>
-  </div>
-
-  <div class="queue-header-bar">
-    <div class="qh-left">
-      <span class="qh-title">Login Events ({{ totalLogs }})</span>
-      <button class="qh-refresh" title="Refresh" (click)="refresh()"><i class="bi bi-arrow-clockwise"></i></button>
+    <div>
+      <h2><i class="bi bi-clipboard"></i> Audit Logs</h2>
+      <p class="subtitle">Track and monitor all audit events and security-related activities across your workspace.</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" *ngIf="access.canUpdateSettings" (click)="openSettings()"><i class="bi bi-sliders"></i> Settings</button>
+      <button type="button" *ngIf="canExport" (click)="openExport()"><i class="bi bi-download"></i> Export</button>
+      <button type="button" *ngIf="access.canExport" (click)="openJobs()"><i class="bi bi-list-check"></i> Jobs</button>
     </div>
   </div>
 
-  <div class="toolbar">
-    <div class="filter-row">
-      <select class="filter-select" [(ngModel)]="actorTypeFilter" (change)="onFilterChange()">
-        <option *ngFor="let o of actorTypeOptions" [value]="o.value">{{ o.label }}</option>
-      </select>
-      <select class="filter-select" [(ngModel)]="statusFilter" (change)="onFilterChange()">
-        <option *ngFor="let o of statusOptions" [value]="o.value">{{ o.label }}</option>
-      </select>
-      <input type="date" class="filter-date" [(ngModel)]="fromDate" (change)="onFilterChange()" title="From date">
-      <input type="date" class="filter-date" [(ngModel)]="toDate" (change)="onFilterChange()" title="To date">
+  <p class="banner" *ngIf="notice">{{ notice }}</p>
+  <p class="banner error" *ngIf="error">{{ error }}</p>
+
+  <section class="log-card">
+    <form class="entry-filter" (submit)="$event.preventDefault()">
+      <h3><span>Filters</span></h3>
+      <label>User name or email
+        <span class="field-icon">
+          <i class="bi bi-search"></i>
+          <input [(ngModel)]="search" name="listSearch" (ngModelChange)="onSearchInput()" placeholder="Search by user name or email..."/>
+        </span>
+      </label>
+      <label>From
+        <span class="field-icon date-field">
+          <input type="datetime-local" [(ngModel)]="from" name="listFrom" (ngModelChange)="onListDates()" [class.is-empty]="!from"/>
+          <span class="date-placeholder" *ngIf="!from">Select date and time</span>
+          <i class="bi bi-calendar3"></i>
+        </span>
+      </label>
+      <label>To
+        <span class="field-icon date-field">
+          <input type="datetime-local" [(ngModel)]="to" name="listTo" (ngModelChange)="onListDates()" [class.is-empty]="!to"/>
+          <span class="date-placeholder" *ngIf="!to">Select date and time</span>
+          <i class="bi bi-calendar3"></i>
+        </span>
+      </label>
+      <label>Context
+        <select [ngModel]="context" (ngModelChange)="onListContext($event)" name="listContext">
+          <option value="">All</option>
+          <option *ngFor="let item of contexts" [value]="item.name">{{ item.value }}</option>
+        </select>
+      </label>
+      <label>Category
+        <select [ngModel]="category" (ngModelChange)="onListCategory($event)" name="listCategory" [disabled]="!context">
+          <option value="">All</option>
+          <option *ngFor="let item of categories" [value]="item.name">{{ item.value }}</option>
+        </select>
+      </label>
+      <label>Event type
+        <select [ngModel]="eventType" (ngModelChange)="onListEventType($event)" name="listEventType" [disabled]="!category">
+          <option value="">All</option>
+          <option *ngFor="let item of eventTypes" [value]="item.name">{{ item.value }}</option>
+        </select>
+      </label>
+      <label>Action
+        <select [ngModel]="action" (ngModelChange)="onListAction($event)" name="listAction" [disabled]="!eventType">
+          <option value="">All</option>
+          <option *ngFor="let item of actions" [value]="item.name">{{ item.value }}</option>
+        </select>
+      </label>
+      <button type="button" class="text-action" (click)="clearFilters()"><i class="bi bi-arrow-counterclockwise"></i> Clear filters</button>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Event</th>
+            <th>User</th>
+            <th>Resource</th>
+            <th>IP Address</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let event of events">
+            <td class="timestamp">{{ stamp(event.eventTime) }}</td>
+            <td>
+              <div class="event-cell">
+                <span class="event-icon" [ngClass]="iconTone(event)"><i [class]="'bi ' + iconClass(event.eventType?.icon)"></i></span>
+                <span>
+                  <strong>{{ event.eventMessage || event.eventType?.value }}</strong>
+                  <small>{{ event.category?.value }}</small>
+                </span>
+              </div>
+            </td>
+            <td>
+              <div class="person">
+                <span class="dot" [style.background]="dotColor(event.email || event.userName)"></span>
+                <span>
+                  <strong>{{ event.userName || 'unknown' }}</strong>
+                  <small>{{ event.email || '—' }}</small>
+                </span>
+              </div>
+            </td>
+            <td>
+              <div class="person" *ngIf="event.resourceName || event.resourceType; else noResource">
+                <span class="dot resource"></span>
+                <span>
+                  <strong>{{ event.resourceName || '—' }}</strong>
+                  <small>{{ resourceKind(event.resourceType) }}</small>
+                </span>
+              </div>
+              <ng-template #noResource><span class="muted">—</span></ng-template>
+            </td>
+            <td class="ip">{{ event.clientIp || '—' }}</td>
+            <td>
+              <span class="status" [ngClass]="statusKind(event)">
+                <i class="bi" [ngClass]="statusKind(event) === 'failed' ? 'bi-x-circle' : 'bi-check-circle'"></i>
+                {{ statusLabel(event) }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="!loading && !events.length">
+            <td class="empty" colspan="6">No audit events match this filter.</td>
+          </tr>
+          <tr *ngIf="loading && !events.length">
+            <td class="empty" colspan="6">Loading audit events...</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="filter-row">
-      <input
-        type="text"
-        class="search-input"
-        placeholder="Search by username or email…"
-        [(ngModel)]="searchQuery"
-        (keyup.enter)="onFilterChange()" />
-      <button class="btn-outline" (click)="onFilterChange()">Search</button>
+
+    <div class="log-footer">
+      <span>Showing {{ showingStart }} to {{ showingEnd }} of {{ total }} results</span>
+      <div class="pager">
+        <button type="button" (click)="go(page - 1)" [disabled]="page === 0" aria-label="Previous page"><i class="bi bi-chevron-left"></i></button>
+        <ng-container *ngFor="let item of pageButtons">
+          <span *ngIf="item === '...'">...</span>
+          <button type="button" *ngIf="item !== '...'" [class.current]="item === page + 1" (click)="go(+item - 1)">{{ item }}</button>
+        </ng-container>
+        <button type="button" (click)="go(page + 1)" [disabled]="page + 1 >= pageCount" aria-label="Next page"><i class="bi bi-chevron-right"></i></button>
+      </div>
     </div>
+  </section>
+
+  <div class="panel-backdrop" *ngIf="settingsOpen" (click)="settingsOpen = false">
+    <form class="panel wide" (click)="$event.stopPropagation()">
+      <h3>Audit settings</h3>
+      <label>Language
+        <select [(ngModel)]="settingsLanguage" name="language">
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="fr">French</option>
+        </select>
+      </label>
+      <button type="button" (click)="saveLanguage()">Save language</button>
+      <label>Context
+        <select [ngModel]="settingsContext" (ngModelChange)="onSettingsContext($event)" name="settingsContext">
+          <option *ngFor="let item of contexts" [value]="item.name">{{ item.value }}</option>
+        </select>
+      </label>
+      <label>Category
+        <select [ngModel]="settingsCategory" (ngModelChange)="onSettingsCategory($event)" name="settingsCategory">
+          <option *ngFor="let item of settingsCategories" [value]="item.name">{{ item.value }}</option>
+        </select>
+      </label>
+      <table *ngIf="settingsRows.length">
+        <thead><tr><th>Event</th><th>Action</th><th>Record</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let row of settingsRows">
+            <td>{{ row.eventType.value }}</td>
+            <td>{{ row.action.value }}</td>
+            <td><input type="checkbox" [(ngModel)]="row.status" [name]="row.auditId"/></td>
+          </tr>
+        </tbody>
+      </table>
+      <button type="button" (click)="loadCatalog()">Add new event types</button>
+      <div class="panel-actions">
+        <button type="button" (click)="settingsOpen = false">Cancel</button>
+        <button type="button" class="primary" [disabled]="!settingsDirty" (click)="saveSettings()">Save</button>
+      </div>
+    </form>
   </div>
 
-  <div class="table-wrapper" *ngIf="logs.length > 0">
-    <table>
-      <thead>
-        <tr>
-          <th>Occurred At</th>
-          <th>Role</th>
-          <th>User</th>
-          <th>Action</th>
-          <th>Status</th>
-          <th>IP Address</th>
-          <th>Details</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let log of logs">
-          <td>{{ log.occurredAt | date: 'MMM d, y, h:mm:ss a' }}</td>
-          <td>{{ actorTypeLabel(log.actorType) }}</td>
-          <td>
-            <div class="p-name">{{ log.actorUsername || '—' }}</div>
-            <div class="p-seller" *ngIf="log.actorEmail">{{ log.actorEmail }}</div>
-          </td>
-          <td>{{ log.action }}</td>
-          <td><span class="tag" [ngClass]="statusClass(log.status)">{{ log.status }}</span></td>
-          <td>{{ log.ipAddress || '—' }}</td>
-          <td class="details-cell">
-            <span *ngIf="log.status === 'FAILURE'" class="text-failure" [title]="log.failureReason">{{ log.failureReason || 'Failed' }}</span>
-            <span *ngIf="log.status === 'SUCCESS'" class="text-muted" [title]="log.userAgent">{{ log.userAgent ? (log.userAgent.length > 40 ? (log.userAgent | slice:0:40) + '…' : log.userAgent) : '—' }}</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="export-backdrop" *ngIf="exportOpen" (click)="exportOpen = false">
+    <form class="export-sheet" (click)="$event.stopPropagation()">
+      <div class="export-note">
+        <i class="bi bi-info-circle"></i>
+        <span>The file includes only events that match these filters.</span>
+        <button type="button" class="export-close" (click)="exportOpen = false" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <h3><span>Filters</span></h3>
+      <label>User name or email
+        <span class="field-icon">
+          <i class="bi bi-search"></i>
+          <input [(ngModel)]="exportSearch" name="exportSearch" placeholder="Search by user name or email..."/>
+        </span>
+      </label>
+      <div class="date-pair">
+        <label>From
+          <span class="field-icon date-field">
+            <input type="datetime-local" [(ngModel)]="exportFrom" name="exportFrom" [class.is-empty]="!exportFrom"/>
+            <span class="date-placeholder" *ngIf="!exportFrom">Select date and time</span>
+            <i class="bi bi-calendar3"></i>
+          </span>
+        </label>
+        <label>To
+          <span class="field-icon date-field">
+            <input type="datetime-local" [(ngModel)]="exportTo" name="exportTo" [class.is-empty]="!exportTo"/>
+            <span class="date-placeholder" *ngIf="!exportTo">Select date and time</span>
+            <i class="bi bi-calendar3"></i>
+          </span>
+        </label>
+      </div>
+      <label>Context
+        <select [ngModel]="exportContext" (ngModelChange)="onExportContext($event)" name="exportContext">
+          <option value="">All</option>
+          <option *ngFor="let item of contexts" [value]="item.name">{{ item.value }}</option>
+        </select>
+      </label>
+      <label>Category
+        <select [ngModel]="exportCategory" (ngModelChange)="onExportCategory($event)" name="exportCategory" [disabled]="!exportContext">
+          <option value="">All</option>
+          <option *ngFor="let item of exportCategories" [value]="item.name">{{ item.value }}</option>
+        </select>
+      </label>
+      <label>Event type
+        <select [ngModel]="exportEventType" (ngModelChange)="onExportEventType($event)" name="exportEventType" [disabled]="!exportCategory">
+          <option value="">All</option>
+          <option *ngFor="let item of exportEventTypes" [value]="item.name">{{ item.value }}</option>
+        </select>
+      </label>
+      <label>Action
+        <select [(ngModel)]="exportAction" name="exportAction" [disabled]="!exportEventType">
+          <option value="">All</option>
+          <option *ngFor="let item of exportActions" [value]="item.name">{{ item.value }}</option>
+        </select>
+      </label>
+      <button type="button" class="text-action" (click)="clearExportFilters()"><i class="bi bi-arrow-counterclockwise"></i> Clear filters</button>
+
+      <hr/>
+      <h3><span>Export job settings</span></h3>
+      <label>Job name<input class="job-name" [(ngModel)]="jobName" name="jobName" maxlength="30" required/></label>
+      <label>Format
+        <span class="field-icon">
+          <i class="bi bi-file-earmark"></i>
+          <select [ngModel]="exportFormat" (ngModelChange)="onFormat($event)" name="format">
+            <option value="CSV">CSV</option>
+            <option value="PDF">PDF</option>
+            <option value="HTML">HTML</option>
+          </select>
+        </span>
+      </label>
+      <label>Language
+        <span class="field-icon">
+          <i class="bi bi-globe2"></i>
+          <select [(ngModel)]="exportLanguage" name="exportLanguage">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="fr">French</option>
+          </select>
+        </span>
+      </label>
+      <div *ngIf="exportFormat === 'PDF'">
+        <label>Watermark
+          <select [(ngModel)]="watermark" name="watermark">
+            <option value="NONE">None</option>
+            <option value="DEFAULT">Bigbisort mark</option>
+            <option value="TEXT">Text</option>
+            <option value="IMAGE">PNG image</option>
+          </select>
+        </label>
+        <label *ngIf="watermark === 'TEXT'">Text<input [(ngModel)]="watermarkText" name="watermarkText"/></label>
+        <label *ngIf="watermark === 'IMAGE'">PNG<input type="file" accept="image/png" (change)="onWatermarkFile($event)"/></label>
+      </div>
+      <div class="export-actions">
+        <button type="button" class="cancel" (click)="exportOpen = false">Cancel</button>
+        <button type="button" class="schedule" (click)="submitExport()"><i class="bi bi-calendar3"></i> Schedule</button>
+      </div>
+    </form>
   </div>
 
-  <div class="empty-state" *ngIf="logs.length === 0">
-    No login events found for this filter.
-  </div>
-
-  <div class="pagination" *ngIf="totalLogs > 0">
-    <button [disabled]="currentPage === 0" (click)="goToPage(currentPage - 1)">‹</button>
-    <span>Page {{ currentPage + 1 }} of {{ totalPages }}</span>
-    <button [disabled]="(currentPage + 1) * pageSize >= totalLogs" (click)="goToPage(currentPage + 1)">›</button>
+  <div class="panel-backdrop" *ngIf="jobsOpen" (click)="jobsOpen = false">
+    <div class="panel wide" (click)="$event.stopPropagation()">
+      <h3>Export jobs</h3>
+      <table>
+        <thead><tr><th>Name</th><th>Status</th><th>Size</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let job of jobs">
+            <td>{{ job.name }}</td>
+            <td>{{ job.status }}</td>
+            <td>{{ job.fileSize }}</td>
+            <td><button type="button" *ngIf="job.status === 'COMPLETED'" (click)="download(job)">Download</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <p *ngIf="!jobs.length">No export jobs yet.</p>
+      <button type="button" (click)="jobsOpen = false">Close</button>
+    </div>
   </div>
 </div>

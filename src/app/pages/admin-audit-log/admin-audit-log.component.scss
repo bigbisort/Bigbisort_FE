@@ -1,249 +1,102 @@
-// Same local palette convention as the other admin-* screens
 $dark-green: #2a4732;
-$green-light: #f5f9f6;
-$red: #d32f2f;
-$red-bg: #fff5f5;
-$gray: #7f8c8d;
-$gray-bg: #f9f9f9;
 $border: #e0e0e0;
-$text-main: #333;
-$text-muted: #888;
-$white: #fff;
+$text-muted: #666;
 
-:host {
-  display: block;
-  font-family: 'Segoe UI', sans-serif;
+:host { display: block; font-family: 'Segoe UI', sans-serif; color: #1f2933; }
+.audit-log-page { padding: 8px 8px 24px; }
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+.page-header h2 { margin: 0; font-size: 28px; font-weight: 700; color: #172033; display: flex; align-items: center; gap: 8px; }
+.page-header h2 i { font-size: 22px; color: #344054; }
+.subtitle, .empty, .muted { color: $text-muted; }
+.header-actions, .log-toolbar { display: flex; align-items: center; gap: 8px; }
+.header-actions button, .log-toolbar button, .panel button, .pager button {
+  border: 1px solid #e4e7eb; background: #fff; border-radius: 10px; padding: 8px 12px; cursor: pointer; color: #243038;
 }
-
-.audit-log-page {
-  padding: 24px;
+.header-actions button i, .log-toolbar button i { margin-right: 6px; }
+.panel button.primary { background: $dark-green; border-color: $dark-green; color: #fff; }
+.banner { background: #eef6ef; border: 1px solid #cfe0d2; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; }
+.banner.error { background: #fff5f5; border-color: #f0c2c2; color: #8d1d1d; }
+.log-card { background: #fff; border: 1px solid #eceff3; border-radius: 16px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.log-toolbar { padding: 16px; flex-wrap: wrap; }
+.search-field, .range-field { position: relative; display: flex; align-items: center; }
+.search-field { min-width: 280px; flex: 1; max-width: 360px; }
+.search-field i, .range-field i { position: absolute; left: 12px; color: #98a2b3; }
+.log-toolbar input, .log-toolbar select {
+  height: 40px; border: 1px solid #e4e7eb; border-radius: 10px; background: #fff; padding: 0 12px 0 36px; color: #243038;
 }
-
-.page-header {
-  margin-bottom: 16px;
-
-  h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 700;
-    color: $dark-green;
-  }
-
-  .subtitle {
-    margin: 4px 0 0;
-    font-size: 13px;
-    color: $text-muted;
-  }
+.search-field input { width: 100%; }
+.range-field select { padding-right: 28px; }
+.spacer { flex: 1; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 13px; font-weight: 600; color: #667085; padding: 12px 16px; border-top: 1px solid #f0f2f5; border-bottom: 1px solid #f0f2f5; white-space: nowrap; }
+td { padding: 14px 16px; border-bottom: 1px solid #f4f6f8; vertical-align: middle; font-size: 14px; }
+.timestamp, .ip { color: #475467; white-space: nowrap; }
+.event-cell, .person { display: flex; align-items: center; gap: 10px; }
+.event-cell strong, .person strong { display: block; font-weight: 600; color: #1f2933; }
+.event-cell small, .person small { display: block; color: #667085; font-size: 12px; }
+.event-icon { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 36px; }
+.tone-blue { background: #eef4ff; color: #3b82f6; }
+.tone-green { background: #ecfdf3; color: #16a34a; }
+.tone-violet { background: #f4f3ff; color: #7c3aed; }
+.tone-slate { background: #f2f4f7; color: #475467; }
+.tone-danger { background: #fff4ed; color: #f97316; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+.dot.resource { background: #22c55e; }
+.status { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.status.success { background: #ecfdf3; color: #16794a; }
+.status.failed { background: #fef3f2; color: #d92d20; }
+.status.neutral { background: #f2f4f7; color: #475467; }
+td.empty { text-align: center; color: $text-muted; padding: 28px; }
+.log-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; color: #667085; font-size: 13px; }
+.pager { display: flex; align-items: center; gap: 6px; }
+.pager button { min-width: 32px; height: 32px; padding: 0 8px; }
+.pager button.current { background: #eef2ff; border-color: #d9e2ff; color: #3538cd; }
+.pager button:disabled { opacity: .4; cursor: default; }
+@media (max-width: 800px) {
+  .page-header { flex-direction: column; }
+  .spacer { display: none; }
 }
-
-.queue-header-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: $dark-green;
-  color: $white;
-  border-radius: 10px 10px 0 0;
-  padding: 12px 16px;
-}
-
-.qh-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.qh-title {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.qh-refresh {
-  background: rgba($white, 0.15);
-  border: none;
-  color: $white;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  cursor: pointer;
-
-  &:hover {
-    background: rgba($white, 0.25);
-  }
-}
-
-.toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 14px 0;
-}
-
-.filter-row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.filter-select,
-.filter-date {
-  border: 1px solid $border;
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 13px;
-  color: $text-main;
-  background: $white;
-
-  &:focus {
-    outline: none;
-    border-color: $dark-green;
-  }
-}
-
-.search-input {
-  flex: 1;
-  border: 1px solid $border;
-  border-radius: 8px;
-  padding: 9px 14px;
-  font-size: 13.5px;
-  color: $text-main;
-
-  &:focus {
-    outline: none;
-    border-color: $dark-green;
-  }
-}
-
-.btn-outline {
-  background: $white;
-  border: 1px solid $border;
-  border-radius: 8px;
-  padding: 9px 16px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: $text-main;
-  cursor: pointer;
-
-  &:hover {
-    background: $green-light;
-  }
-}
-
-.table-wrapper {
-  border-radius: 10px;
-  border: 1px solid $border;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  background: $white;
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th {
-    text-align: left;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: $text-muted;
-    font-weight: 700;
-    padding: 12px 16px;
-    background: $gray-bg;
-    border-bottom: 1px solid $border;
-    white-space: nowrap;
-  }
-
-  td {
-    padding: 12px 16px;
-    border-bottom: 1px solid $border;
-    font-size: 13px;
-    color: $text-main;
-    vertical-align: top;
-    white-space: nowrap;
-  }
-
-  tr:last-child td {
-    border-bottom: none;
-  }
-
-  tr:hover td {
-    background: $green-light;
-  }
-}
-
-.details-cell {
-  white-space: normal;
-  max-width: 320px;
-}
-
-.p-name {
-  font-weight: 700;
-}
-
-.p-seller {
-  font-size: 11.5px;
-  color: $text-muted;
-}
-
-.tag {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 20px;
-  background: $gray-bg;
-  color: $text-muted;
-
-  &.badge-success {
-    background: $green-light;
-    color: $dark-green;
-  }
-
-  &.badge-failure {
-    background: $red-bg;
-    color: $red;
-  }
-}
-
-.text-failure {
-  color: $red;
-}
-
-.text-muted {
-  color: $text-muted;
-}
-
-.empty-state {
-  color: $text-muted;
-  font-size: 13px;
-  padding: 40px 16px;
-  text-align: center;
-  border-radius: 10px;
-  border: 1px solid $border;
-  background: $white;
-}
-
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 14px;
-  font-size: 12.5px;
-  color: $text-muted;
-
-  button {
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
-    border: 1px solid $border;
-    background: $white;
-    cursor: pointer;
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-  }
-}
+.export-backdrop { position: fixed; top: 68px; right: 0; bottom: 0; left: 0; background: rgba(15, 23, 42, .28); display: flex; justify-content: flex-end; z-index: 60; overflow: hidden; }
+.export-sheet { width: 520px; max-width: 100%; height: 100%; overflow: hidden; display: flex; flex-direction: column; background: #fff; border-radius: 0; box-shadow: -8px 0 30px rgba(16, 24, 40, .12); padding: 16px 24px 20px; }
+.export-note { display: flex; align-items: center; gap: 10px; color: #475467; font-size: 14px; padding: 4px 0 8px; flex: 0 0 auto; }
+.export-note > .bi-info-circle { color: #1f7a4d; }
+.export-close { margin-left: auto; width: 36px; height: 36px; border: none; border-radius: 8px; background: #f4f6f8; color: #243038; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 36px; }
+.entry-filter { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 12px; width: 100%; max-width: none; padding: 16px; border-bottom: 1px solid #eceff3; }
+.export-sheet h3, .entry-filter h3 { margin: 10px 0 0; font-size: 16px; color: #172033; }
+.export-sheet h3 span, .entry-filter h3 span { display: inline-block; border-bottom: 2px solid #1f4d32; padding-bottom: 4px; }
+.export-sheet label, .entry-filter label { display: block; margin: 8px 0 0; font-size: 13px; font-weight: 600; color: #243038; }
+.export-sheet input, .export-sheet select, .entry-filter input, .entry-filter select { width: 100%; height: 36px; margin-top: 4px; border: 1px solid #e4e7eb; border-radius: 8px; padding: 0 12px; background: #fff; box-sizing: border-box; font-weight: 500; color: #243038; min-width: 0; }
+.export-sheet select:disabled, .entry-filter select:disabled { background: #f8f9fb; color: #98a2b3; }
+.entry-filter h3 { flex: 1 0 100%; margin: 0 0 4px; }
+.entry-filter label { flex: 1 1 150px; margin: 0; min-width: 140px; }
+.entry-filter .text-action { flex: 0 0 auto; padding: 0 0 8px; white-space: nowrap; }
+.field-icon { position: relative; display: block; margin-top: 4px; min-width: 0; }
+.field-icon input, .field-icon select { margin-top: 0; padding-left: 36px; }
+.field-icon > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #98a2b3; pointer-events: none; }
+.date-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.date-pair label, .date-field { min-width: 0; }
+.date-field input { padding-left: 12px; padding-right: 36px; }
+.date-field > i { left: auto; right: 12px; }
+.date-placeholder { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #98a2b3; font-weight: 500; pointer-events: none; }
+.date-field input.is-empty::-webkit-datetime-edit { color: transparent; }
+.date-field input::-webkit-calendar-picker-indicator { position: absolute; right: 0; width: 36px; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.job-name { background: #eef6ef; }
+.export-sheet hr { border: none; border-top: 1px solid #eceff3; margin: 12px 0 0; }
+.text-action { border: none; background: transparent; color: #344054; font-weight: 600; padding: 8px 0 0; cursor: pointer; }
+.text-action i { margin-right: 6px; }
+.export-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: auto; padding-top: 16px; }
+.export-actions button { border-radius: 8px; padding: 9px 16px; cursor: pointer; font-weight: 600; }
+.export-actions .cancel { background: #fff; border: 1px solid #e4e7eb; color: #243038; }
+.export-actions .schedule { background: #1f3d2b; border: 1px solid #1f3d2b; color: #fff; }
+.export-actions .schedule i { margin-right: 6px; }
+.panel-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; justify-content: flex-end; }
+.panel { width: 360px; max-width: 100%; height: 100%; overflow: auto; background: #fff; padding: 20px; }
+.panel.wide { width: 520px; }
+.panel h3 { margin-top: 0; color: $dark-green; }
+.hint { color: $text-muted; font-size: 12px; margin: 0 0 8px; }
+.panel label { display: block; margin: 10px 0; font-size: 13px; }
+.panel input, .panel select { width: 100%; margin-top: 4px; padding: 8px; box-sizing: border-box; }
+.panel table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.panel th, .panel td { border-bottom: 1px solid $border; text-align: left; padding: 6px; }
+.panel-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
