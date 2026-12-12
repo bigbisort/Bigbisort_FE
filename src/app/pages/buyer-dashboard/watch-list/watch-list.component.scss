@@ -519,3 +519,142 @@
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   }
 }
+
+.quote-history {
+  padding: 8px 0;
+  border-top: 1px solid var(--line, #e7e2d6);
+
+  .quote-history-subject {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink, #1f2a20);
+  }
+
+  .quote-history-meta {
+    font-size: 11px;
+    color: var(--muted, #7c8577);
+    margin-top: 2px;
+  }
+}
+
+.quote-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 46, 33, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+}
+
+.quote-dialog {
+  background: #fff;
+  border-radius: 14px;
+  width: min(640px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 0 0 20px;
+
+  h2 {
+    margin: 0;
+    background: #1e3b23;
+    color: #fff;
+    padding: 16px 20px;
+    font-size: 18px;
+  }
+}
+
+.quote-product {
+  display: flex;
+  gap: 14px;
+  padding: 16px 20px 0;
+
+  img {
+    width: 88px;
+    height: 88px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #f4f1ea;
+  }
+
+  .quote-name { font-weight: 700; color: #1f2a20; }
+  .quote-meta { font-size: 12px; color: #7c8577; margin-top: 2px; }
+}
+
+.quote-section { padding: 14px 20px 0; }
+
+.quote-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2a20;
+  margin-bottom: 8px;
+}
+
+.quote-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin: 6px 20px 0;
+  color: #1f2a20;
+}
+
+.quote-section .quote-choice { margin-left: 0; }
+
+.quote-dialog textarea {
+  width: 100%;
+  min-height: 180px;
+  border: 1px solid #e7e2d6;
+  border-radius: 8px;
+  padding: 12px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: vertical;
+  box-sizing: border-box;
+  background: #fff;
+
+  &[readonly] {
+    background: #f7f5ef;
+    color: #1f2a20;
+  }
+}
+
+.quote-status, .quote-error, .quote-success {
+  margin: 16px 20px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.quote-error { color: #c62828; }
+.quote-success { color: #1e3b23; }
+
+.quote-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 20px 0;
+
+  button {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .btn-cancel {
+    background: #fff;
+    border: 1.5px solid #ccc;
+    color: #1f2a20;
+  }
+
+  .btn-send {
+    background: #f9a825;
+    border: none;
+    color: #fff;
+
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+  }
+}

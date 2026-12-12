@@ -4,6 +4,7 @@ import { WatchListService } from 'src/app/pages/buyer-dashboard/service/watch-li
 import { ProductViewService } from 'src/app/pages/buyer-dashboard/service/product-view.service';
 import { MessagingService } from 'src/app/services/messaging.service';
 import { AuthService } from 'src/app/services/auth.service';
+import { QuotePreview, QuoteRequestResult, QuoteRequestService } from 'src/app/services/quote-request.service';
 import { WatchListItem, WatchProduct } from './watch-list.model';
 import { moqLabel, minPrice, priceRangeLabel } from './watchlist-display.util';
 import { getProductDisplay, getTagLabel, getTagColor } from '../shared/product-display.util';
@@ -37,6 +38,18 @@ export class WatchListComponent implements OnInit {
   currentPage = 1;
 
   compareSelection = new Set<string>();
+  recentQuotes: QuoteRequestResult[] = [];
+
+  quoteOpen = false;
+  quoteLoading = false;
+  quoteSending = false;
+  quoteError = '';
+  quoteSuccess = '';
+  quotePreview: QuotePreview | null = null;
+  quoteChannel: 'EMAIL' | 'MESSAGE_BOX' | '' = '';
+  quoteMessageType: 'DEFAULT' | 'CUSTOM' | '' = '';
+  customMessage = '';
+  sendCopyToBuyer = false;
 
   private buyerId: string | null = null;
 
@@ -44,12 +57,14 @@ export class WatchListComponent implements OnInit {
     private watchListService: WatchListService,
     private productViewService: ProductViewService,
     private messagingService: MessagingService,
-    private authService: AuthService
+    private authService: AuthService,
+    private quoteRequestService: QuoteRequestService
   ) {}
 
   ngOnInit(): void {
     this.loadWatchList();
     this.loadRecentlyViewed();
+    this.loadRecentQuotes();
   }
 
   loadWatchList(): void {
@@ -296,14 +311,86 @@ export class WatchListComponent implements OnInit {
   }
 
   requestQuote(item: WatchListItem): void {
-    if (!this.buyerId) return;
+    if (!this.buyerId || this.quoteSending) return;
     const product = item.productResponseBeans;
-    this.messagingService
-      .requestQuote(this.buyerId, [{ productId: product.productId, productName: product.productName }])
-      .subscribe({
-        next: () => alert(`Quote request sent for ${product.productName}. You can track replies in Messages.`),
-        error: (err) => console.error('Error sending quote request:', err),
-      });
+    this.quoteOpen = true;
+    this.quoteLoading = true;
+    this.quoteError = '';
+    this.quoteSuccess = '';
+    this.quotePreview = null;
+    this.quoteChannel = '';
+    this.quoteMessageType = '';
+    this.customMessage = '';
+    this.sendCopyToBuyer = false;
+    this.quoteRequestService.preview(product.productId).subscribe({
+      next: (preview) => {
+        this.quotePreview = preview;
+        this.quoteLoading = false;
+      },
+      error: () => {
+        this.quoteLoading = false;
+        this.quoteError = 'Could not load this product. Nothing was sent.';
+      }
+    });
+  }
+
+  closeQuote(): void {
+    if (this.quoteSending) return;
+    this.quoteOpen = false;
+  }
+
+  get previewSubject(): string {
+    if (!this.quotePreview) return '';
+    return this.quoteChannel === 'MESSAGE_BOX' ? this.quotePreview.inboxSubject : this.quotePreview.subject;
+  }
+
+  get previewBody(): string {
+    if (!this.quotePreview) return '';
+    return this.quoteChannel === 'MESSAGE_BOX' ? this.quotePreview.inboxMessage : this.quotePreview.defaultMessage;
+  }
+
+  get canSendQuote(): boolean {
+    if (!this.quotePreview || !this.quoteChannel || !this.quoteMessageType || this.quoteSending) return false;
+    if (this.quoteMessageType === 'CUSTOM' && !this.customMessage.trim()) return false;
+    return true;
+  }
+
+  sendQuote(): void {
+    if (!this.canSendQuote || !this.buyerId || !this.quotePreview) return;
+    this.quoteSending = true;
+    this.quoteError = '';
+    this.quoteRequestService.submit({
+      buyerId: this.buyerId,
+      productId: this.quotePreview.productId,
+      communicationChannel: this.quoteChannel,
+      messageType: this.quoteMessageType,
+      customMessage: this.quoteMessageType === 'CUSTOM' ? this.customMessage.trim() : '',
+      sendCopyToBuyer: this.sendCopyToBuyer
+    }).subscribe({
+      next: (result) => {
+        this.quoteSending = false;
+        if (result.requestStatus === 'FAILED') {
+          this.quoteError = 'The request was saved but could not be sent. Please try again.';
+          return;
+        }
+        const where = result.communicationChannel === 'EMAIL' ? 'by email' : 'in Messages';
+        this.quoteSuccess = `Request ${result.requestNumber} was sent ${where}.`;
+        this.loadRecentQuotes();
+      },
+      error: (err) => {
+        this.quoteSending = false;
+        this.quoteError = err?.error?.message || 'Could not send the quotation request.';
+      }
+    });
+  }
+
+  private loadRecentQuotes(): void {
+    if (!this.buyerId) this.buyerId = this.authService.getBuyerId();
+    if (!this.buyerId) return;
+    this.quoteRequestService.history(this.buyerId, 0, 5).subscribe({
+      next: (page) => (this.recentQuotes = page.requests || []),
+      error: () => (this.recentQuotes = [])
+    });
   }
 
   requestQuoteForAll(): void {

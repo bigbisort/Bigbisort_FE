@@ -153,10 +153,71 @@
       <button class="btn-danger full" (click)="removeAll()"><i class="bi bi-trash"></i> Remove All</button>
     </div>
 
+    <div class="panel" *ngIf="recentQuotes.length > 0">
+      <div class="panel-title">Recent quote requests</div>
+      <div class="quote-history" *ngFor="let quote of recentQuotes">
+        <div class="quote-history-subject">{{ quote.messageSubject }}</div>
+        <div class="quote-history-meta">{{ quote.requestNumber }} · {{ quote.communicationChannel === 'EMAIL' ? 'Email' : 'Message Box' }} · {{ quote.requestStatus }}</div>
+      </div>
+    </div>
+
     <div class="panel help-panel">
       <div class="panel-title">Need Help?</div>
       <p>Our team is here to help you find the best products for your business.</p>
       <button class="btn-outline full" (click)="contactSupport()">🎧 Contact Support</button>
     </div>
   </aside>
+</div>
+
+<div class="quote-backdrop" *ngIf="quoteOpen" (click)="closeQuote()">
+  <div class="quote-dialog" role="dialog" aria-modal="true" aria-labelledby="quote-title" (click)="$event.stopPropagation()">
+    <h2 id="quote-title">Request Quote</h2>
+
+    <p class="quote-status" *ngIf="quoteLoading">Loading product details...</p>
+    <p class="quote-error" *ngIf="quoteError">{{ quoteError }}</p>
+    <p class="quote-success" *ngIf="quoteSuccess">{{ quoteSuccess }}</p>
+
+    <div class="quote-product" *ngIf="quotePreview">
+      <img *ngIf="quotePreview.productImage" [src]="'data:image/jpeg;base64,' + quotePreview.productImage" [alt]="quotePreview.productName" />
+      <div>
+        <div class="quote-name">{{ quotePreview.productName }}</div>
+        <div class="quote-meta">Product ID: {{ quotePreview.productId }}</div>
+        <div class="quote-meta" *ngIf="quotePreview.category">Category: {{ quotePreview.category }}</div>
+        <div class="quote-meta" *ngIf="quotePreview.sellerName">Seller: {{ quotePreview.sellerName }}</div>
+      </div>
+    </div>
+
+    <div class="quote-section" *ngIf="quotePreview && !quoteSuccess">
+      <div class="quote-label">How should we send this?</div>
+      <label class="quote-choice"><input type="radio" name="quoteChannel" value="EMAIL" [(ngModel)]="quoteChannel" /> Email</label>
+      <label class="quote-choice"><input type="radio" name="quoteChannel" value="MESSAGE_BOX" [(ngModel)]="quoteChannel" /> Message Box</label>
+    </div>
+
+    <div class="quote-section" *ngIf="quotePreview && quoteChannel && !quoteSuccess">
+      <div class="quote-label">Message</div>
+      <label class="quote-choice"><input type="radio" name="quoteType" value="DEFAULT" [(ngModel)]="quoteMessageType" /> Default message</label>
+      <label class="quote-choice"><input type="radio" name="quoteType" value="CUSTOM" [(ngModel)]="quoteMessageType" /> Custom message</label>
+    </div>
+
+    <div class="quote-section" *ngIf="quotePreview && quoteMessageType === 'DEFAULT' && !quoteSuccess">
+      <div class="quote-label">{{ previewSubject }}</div>
+      <textarea readonly [value]="previewBody"></textarea>
+    </div>
+
+    <div class="quote-section" *ngIf="quotePreview && quoteMessageType === 'CUSTOM' && !quoteSuccess">
+      <div class="quote-label">Your message</div>
+      <textarea [(ngModel)]="customMessage" maxlength="4000" placeholder="Ask for pricing, quantity, delivery, or payment terms."></textarea>
+    </div>
+
+    <label class="quote-choice" *ngIf="quotePreview && quoteMessageType && !quoteSuccess">
+      <input type="checkbox" [(ngModel)]="sendCopyToBuyer" /> Email me a copy of this request
+    </label>
+
+    <div class="quote-actions">
+      <button type="button" class="btn-cancel" (click)="closeQuote()" [disabled]="quoteSending">{{ quoteSuccess ? 'Close' : 'Cancel' }}</button>
+      <button type="button" class="btn-send" *ngIf="!quoteSuccess" [disabled]="!canSendQuote" (click)="sendQuote()">
+        {{ quoteSending ? 'Sending...' : 'Send Request' }}
+      </button>
+    </div>
+  </div>
 </div>

@@ -11,6 +11,7 @@ import { AdminOrderManagementComponent } from './pages/admin-order-management/ad
 import { AdminBuyerInteractionsComponent } from './pages/admin-buyer-interactions/admin-buyer-interactions.component';
 import { AdminSellerInteractionsComponent } from './pages/admin-seller-interactions/admin-seller-interactions.component';
 import { AdminProductManagementComponent } from './pages/admin-product-management/admin-product-management.component';
+import { AdminQuoteRequestsComponent } from './pages/admin-quote-requests/admin-quote-requests.component';
 import { MessagesComponent } from './pages/buyer-dashboard/messages/messages.component';
 import { BuyerDashboardComponent } from './pages/buyer-dashboard/buyer-dashboard.component';
 import { BuyerLayoutComponent } from './pages/buyer-layout/buyer-layout.component';
@@ -100,6 +101,7 @@ const routes: Routes = [
       { path: 'seller-interactions', component: AdminSellerInteractionsComponent },
       { path: 'orders', component: AdminOrderManagementComponent },
       { path: 'audit-logs', component: AdminAuditLogComponent },
+      { path: 'quote-requests', component: AdminQuoteRequestsComponent },
     ]
   },
   {

@@ -56,6 +56,7 @@ import { MessagesComponent } from './pages/buyer-dashboard/messages/messages.com
 import { AdminBuyerInteractionsComponent } from './pages/admin-buyer-interactions/admin-buyer-interactions.component';
 import { AdminSellerInteractionsComponent } from './pages/admin-seller-interactions/admin-seller-interactions.component';
 import { AdminProductManagementComponent } from './pages/admin-product-management/admin-product-management.component';
+import { AdminQuoteRequestsComponent } from './pages/admin-quote-requests/admin-quote-requests.component';
 
 @NgModule({ declarations: [
         AppComponent,
@@ -105,7 +106,8 @@ import { AdminProductManagementComponent } from './pages/admin-product-managemen
         MessagesComponent,
         AdminBuyerInteractionsComponent,
         AdminSellerInteractionsComponent,
-        AdminProductManagementComponent
+        AdminProductManagementComponent,
+        AdminQuoteRequestsComponent
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,
         AppRoutingModule,

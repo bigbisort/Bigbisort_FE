@@ -38,9 +38,10 @@
     <div class="panel-body">
       <div class="products-grid">
         <div class="product-card" *ngFor="let product of recommendedProducts" (click)="viewProduct(product)">
-          <div class="product-thumb" [style.background]="display(product).bg">
+          <div class="product-thumb" [style.background]="product.product_image ? '#f4f1ea' : display(product).bg">
             <span class="tag" *ngIf="tagLabel(product)" [style.background]="tagColor(product)">{{ tagLabel(product) }}</span>
-            {{ display(product).icon }}
+            <img *ngIf="product.product_image" [src]="'data:image/jpeg;base64,' + product.product_image" [alt]="product.productName" />
+            <ng-container *ngIf="!product.product_image">{{ display(product).icon }}</ng-container>
           </div>
           <div class="p-body">
             <div class="nm">{{ product.productName }}</div>

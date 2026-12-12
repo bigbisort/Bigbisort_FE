@@ -1,0 +1,41 @@
+<div class="quote-admin">
+  <h1>Quotation Requests</h1>
+  <p class="sub">Email requests and message-box requests from buyers. Message Box threads also stay in Buyer Interactions.</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <table *ngIf="requests.length > 0">
+    <thead>
+      <tr>
+        <th>Request</th>
+        <th>Channel</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let request of requests">
+        <tr>
+          <td>
+            <button class="link" type="button" (click)="open(request)">{{ request.requestNumber }}</button>
+            <div class="subject">{{ request.messageSubject }}</div>
+          </td>
+          <td>{{ request.communicationChannel === 'EMAIL' ? 'Email' : 'Message Box' }}</td>
+          <td>{{ request.messageType === 'DEFAULT' ? 'Default' : 'Custom' }}</td>
+          <td>{{ request.requestStatus }}</td>
+          <td>
+            <button type="button" (click)="setStatus(request, 'RESPONDED')" [disabled]="saving">Responded</button>
+            <button type="button" (click)="setStatus(request, 'CLOSED')" [disabled]="saving">Close</button>
+          </td>
+        </tr>
+        <tr *ngIf="selected?.id === request.id">
+          <td colspan="5">
+            <pre>{{ request.messageContent }}</pre>
+          </td>
+        </tr>
+      </ng-container>
+    </tbody>
+  </table>
+
+  <p class="empty" *ngIf="requests.length === 0 && !error">No quotation requests yet.</p>
+</div>

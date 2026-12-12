@@ -1,0 +1,18 @@
+.quote-admin {
+  padding: 28px;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  color: #1f2a20;
+
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  .sub { margin: 0 0 18px; color: #7c8577; font-size: 13px; }
+  .error { color: #c62828; font-weight: 600; }
+  .empty { color: #7c8577; }
+
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; }
+  th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e7e2d6; font-size: 13px; vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; color: #7c8577; }
+  .subject { color: #7c8577; margin-top: 2px; }
+  .link { background: none; border: none; padding: 0; color: #1e3b23; font-weight: 700; cursor: pointer; }
+  button { margin-right: 8px; border: 1px solid #1e3b23; background: #fff; color: #1e3b23; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-weight: 600; }
+  pre { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.45; }
+}
