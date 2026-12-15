@@ -94,6 +94,10 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: AdminDashboardComponent },
+      {
+        path: 'profile',
+        loadComponent: () => import('./pages/user-profile/user-profile.component').then(m => m.UserProfileComponent)
+      },
       { path: 'sellers', component: AdminSellerManagementComponent },
       { path: 'products', component: AdminProductManagementComponent },
       { path: 'buyers', component: AdminBuyerManagementComponent },
@@ -112,6 +116,10 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: SellerDashboardComponent },
+      {
+        path: 'profile',
+        loadComponent: () => import('./pages/user-profile/user-profile.component').then(m => m.UserProfileComponent)
+      },
       {
         path: 'products',
         loadComponent: () => import('./pages/seller/products/product-list/product-list.component').then(m => m.ProductListComponent)
@@ -146,6 +154,10 @@ const routes: Routes = [
   data: { expectedRole: 'BUYER' },
   children: [
     { path: '', component: BuyerDashboardComponent },
+    {
+      path: 'profile',
+      loadComponent: () => import('./pages/user-profile/user-profile.component').then(m => m.UserProfileComponent)
+    },
     {
       path: 'explore',
       loadComponent: () => import('./pages/buyer-dashboard/explore-products/explore-products.component').then(m => m.ExploreProductsComponent)

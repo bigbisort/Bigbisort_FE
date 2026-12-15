@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
 
@@ -31,7 +31,18 @@ export class HeaderComponent implements OnInit {
     this.showUserMenu = !this.showUserMenu;
   }
 
+  @HostListener('document:click')
+  closeUserMenu(): void {
+    this.showUserMenu = false;
+  }
+
+  openProfile(): void {
+    this.showUserMenu = false;
+    this.router.navigate(['/buyer/profile']);
+  }
+
   logout(): void {
+    this.showUserMenu = false;
     this.authService.logout();
     this.router.navigate(['/login']);
   }

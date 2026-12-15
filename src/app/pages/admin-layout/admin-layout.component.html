@@ -38,11 +38,8 @@
   <div class="admin-main">
     <!-- Top Bar -->
     <header class="admin-topbar">
-      <div class="topbar-left">
-        <h1 class="page-title">Admin Dashboard</h1>
-      </div>
       <div class="topbar-right">
-        <div class="user-menu-wrapper">
+        <div class="user-menu-wrapper" (click)="$event.stopPropagation()">
           <div class="user-trigger" (click)="toggleUserMenu()">
             <span class="user-greeting">Hello, {{ adminName }}!</span>
             <div class="avatar-menu">
@@ -50,7 +47,10 @@
             </div>
           </div>
           <div class="user-dropdown" *ngIf="showUserMenu">
-            <button class="logout-option" (click)="logout()">
+            <button type="button" class="logout-option" (click)="openProfile()">
+              <i class="bi bi-person"></i> User profile
+            </button>
+            <button type="button" class="logout-option" (click)="logout()">
               <i class="bi bi-box-arrow-right"></i> Logout
             </button>
           </div>

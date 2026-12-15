@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -87,7 +87,18 @@ export class BuyerLayoutComponent implements OnInit, OnDestroy {
     this.showUserMenu = !this.showUserMenu;
   }
 
+  @HostListener('document:click')
+  closeUserMenu(): void {
+    this.showUserMenu = false;
+  }
+
+  openProfile(): void {
+    this.showUserMenu = false;
+    this.router.navigate(['/buyer/profile']);
+  }
+
   logout(): void {
+    this.showUserMenu = false;
     this.authService.logout();
     this.router.navigate(['/login']);
   }

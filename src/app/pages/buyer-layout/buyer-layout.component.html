@@ -45,11 +45,8 @@
 
   <div class="main">
     <div class="topbar">
-      <div class="topbar-left">
-        <h1 class="page-title">Buyer Dashboard</h1>
-      </div>
       <div class="top-right">
-        <div class="user-menu-wrapper">
+        <div class="user-menu-wrapper" (click)="$event.stopPropagation()">
           <div class="profile" (click)="toggleUserMenu()">
             <span class="user-greeting">Hello, {{ buyerName || 'Buyer' }}!</span>
             <div class="avatar">
@@ -57,7 +54,10 @@
             </div>
           </div>
           <div class="user-dropdown" *ngIf="showUserMenu">
-            <button class="logout-option" (click)="logout()">
+            <button type="button" class="logout-option" (click)="openProfile()">
+              <i class="bi bi-person"></i> User profile
+            </button>
+            <button type="button" class="logout-option" (click)="logout()">
               <i class="bi bi-box-arrow-right"></i> Logout
             </button>
           </div>

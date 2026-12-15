@@ -38,17 +38,17 @@
 
   <div class="seller-body">
     <header class="seller-header">
-      <div class="header-left">
-        <h1 class="page-title">Seller Dashboard</h1>
-      </div>
       <div class="header-right">
         <span class="user-greeting">Hello, {{ sellerName }}!</span>
-        <div class="user-menu-wrapper">
+        <div class="user-menu-wrapper" (click)="$event.stopPropagation()">
           <div class="user-avatar" (click)="toggleUserMenu()">
             <i class="bi bi-person-fill"></i>
           </div>
           <div class="user-dropdown" *ngIf="showUserMenu">
-            <button class="logout-option" (click)="logout()">
+            <button type="button" class="logout-option" (click)="openProfile()">
+              <i class="bi bi-person"></i> User profile
+            </button>
+            <button type="button" class="logout-option" (click)="logout()">
               <i class="bi bi-box-arrow-right"></i> Logout
             </button>
           </div>

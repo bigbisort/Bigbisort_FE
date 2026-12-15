@@ -7,6 +7,14 @@
   padding: 32px;
 }
 
+.dash-title {
+  margin: 0 0 20px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a3c2a;
+  font-family: 'Poppins', sans-serif;
+}
+
 .banner {
   background: linear-gradient(120deg, var(--forest, #1E3B23) 0%, #2A4E31 100%);
   border-radius: 14px;

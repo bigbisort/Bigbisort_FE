@@ -23,7 +23,51 @@ export class Step1IdentityComponent implements OnInit {
   fullName = '';
   username = '';
   email = '';
+  countryCode = '+91';
   mobile = '';
+  countryCodes = [
+    { code: '+91', length: 10, pattern: /^[6-9]\d{9}$/ },
+    { code: '+1', length: 10, pattern: /^\d{10}$/ },
+    { code: '+20', length: 10, pattern: /^1\d{9}$/ },
+    { code: '+27', length: 9, pattern: /^[6-8]\d{8}$/ },
+    { code: '+31', length: 9, pattern: /^6\d{8}$/ },
+    { code: '+33', length: 9, pattern: /^[67]\d{8}$/ },
+    { code: '+34', length: 9, pattern: /^[67]\d{8}$/ },
+    { code: '+39', length: 10, pattern: /^3\d{9}$/ },
+    { code: '+41', length: 9, pattern: /^7\d{8}$/ },
+    { code: '+44', length: 10, pattern: /^7\d{9}$/ },
+    { code: '+45', length: 8, pattern: /^[2-9]\d{7}$/ },
+    { code: '+46', length: 9, pattern: /^7\d{8}$/ },
+    { code: '+47', length: 8, pattern: /^4\d{7}$/ },
+    { code: '+49', length: 10, pattern: /^1\d{9}$/ },
+    { code: '+52', length: 10, pattern: /^\d{10}$/ },
+    { code: '+54', length: 10, pattern: /^9\d{9}$/ },
+    { code: '+55', length: 11, pattern: /^[1-9]\d{10}$/ },
+    { code: '+56', length: 9, pattern: /^9\d{8}$/ },
+    { code: '+57', length: 10, pattern: /^3\d{9}$/ },
+    { code: '+60', length: 9, pattern: /^1\d{8}$/ },
+    { code: '+61', length: 9, pattern: /^4\d{8}$/ },
+    { code: '+62', length: 10, pattern: /^8\d{9,10}$/ },
+    { code: '+63', length: 10, pattern: /^9\d{9}$/ },
+    { code: '+64', length: 9, pattern: /^2\d{8}$/ },
+    { code: '+65', length: 8, pattern: /^[689]\d{7}$/ },
+    { code: '+66', length: 9, pattern: /^[689]\d{8}$/ },
+    { code: '+7', length: 10, pattern: /^9\d{9}$/ },
+    { code: '+81', length: 10, pattern: /^[789]0\d{8}$/ },
+    { code: '+82', length: 10, pattern: /^0?10\d{8,9}$/ },
+    { code: '+84', length: 9, pattern: /^[3-9]\d{8}$/ },
+    { code: '+86', length: 11, pattern: /^1[3-9]\d{9}$/ },
+    { code: '+90', length: 10, pattern: /^5\d{9}$/ },
+    { code: '+233', length: 9, pattern: /^2\d{8}$/ },
+    { code: '+234', length: 10, pattern: /^[7-9]\d{9}$/ },
+    { code: '+254', length: 9, pattern: /^7\d{8}$/ },
+    { code: '+965', length: 8, pattern: /^[569]\d{7}$/ },
+    { code: '+966', length: 9, pattern: /^5\d{8}$/ },
+    { code: '+968', length: 8, pattern: /^9\d{7}$/ },
+    { code: '+971', length: 9, pattern: /^5\d{8}$/ },
+    { code: '+972', length: 9, pattern: /^5\d{8}$/ },
+    { code: '+974', length: 8, pattern: /^3\d{7}$/ }
+  ];
   password = '';
   confirmPassword = '';
   showPassword = false;
@@ -39,8 +83,9 @@ export class Step1IdentityComponent implements OnInit {
   states: any[] = [];
   districts: any[] = [];
 
-  // OTP state
-  mobileVerified = false;
+  // Email OTP. Phone OTP is paused; the mobile field is format-checked only.
+  emailVerified = false;
+  verifiedEmail = '';
   otpSent = false;
   otpCode = '';
   otpTimer = 0;
@@ -74,13 +119,12 @@ export class Step1IdentityComponent implements OnInit {
           if (status.formData) {
             this.fullName = status.formData.fullName || '';
             this.email = status.formData.email || '';
-            this.mobile = status.formData.mobile || '';
+            this.applyStoredPhone(status.formData.mobile || '');
             this.state = status.formData.state || '';
             this.district = status.formData.district || '';
             this.village = status.formData.village || '';
             this.pincode = status.formData.pincode || '';
             this.selectedEntityType = status.formData.entityType || '';
-            this.mobileVerified = status.formData.mobileVerified || false;
             if (this.state) this.onStateChange();
           }
         },
@@ -172,21 +216,71 @@ export class Step1IdentityComponent implements OnInit {
   togglePassword() { this.showPassword = !this.showPassword; }
   toggleConfirmPassword() { this.showConfirmPassword = !this.showConfirmPassword; }
 
-  // --- OTP ---
-  sendOtp() {
-    if (!this.mobile || this.mobile.length !== 10) {
-      this.errors.mobile = 'Please enter a valid 10-digit mobile number.';
+  applyStoredPhone(stored: string) {
+    const value = (stored || '').replace(/\s/g, '');
+    const codes = [...this.countryCodes].sort((a, b) => b.code.length - a.code.length);
+    const match = codes.find(code => value.startsWith(code.code));
+    if (match) {
+      this.countryCode = match.code;
+      this.mobile = value.slice(match.code.length);
       return;
     }
-    // Only show the OTP box once the backend confirms the send - flipping otpSent before the
-    // call left the user waiting on a code that was never sent when delivery failed.
-    this.errors.mobile = '';
+    this.countryCode = '+91';
+    this.mobile = value.replace(/\D/g, '');
+  }
+
+  onPhoneChange() {
+    const rule = this.countryCodes.find(code => code.code === this.countryCode);
+    const digits = (this.mobile || '').replace(/\D/g, '');
+    if (!digits || !rule || digits.length < rule.length) {
+      this.errors.mobile = '';
+      return;
+    }
+    this.errors.mobile = this.phoneFormatError();
+  }
+
+  phoneFormatError(): string {
+    const rule = this.countryCodes.find(code => code.code === this.countryCode);
+    const digits = (this.mobile || '').replace(/\D/g, '');
+    if (!rule) {
+      return 'Enter a valid country code.';
+    }
+    if (!digits) {
+      return 'Mobile number is required.';
+    }
+    if (digits.length !== rule.length || !rule.pattern.test(digits)) {
+      return 'The mobile number does not match the country code.';
+    }
+    return '';
+  }
+
+  onEmailChange() {
+    if (this.emailVerified && this.email.trim().toLowerCase() !== this.verifiedEmail) {
+      this.emailVerified = false;
+      this.verifiedEmail = '';
+      this.otpSent = false;
+      this.otpCode = '';
+      clearInterval(this.otpInterval);
+      this.otpTimer = 0;
+    }
+  }
+
+  // --- Email OTP ---
+  sendOtp() {
+    if (!this.isValidEmail(this.email)) {
+      this.errors.email = 'Please enter a valid email address.';
+      return;
+    }
+    this.errors.email = '';
+    this.errors.otp = '';
     this.sendingOtp = true;
-    this.authService.sendOtp({ mobile: this.mobile }).subscribe({
+    this.authService.sendSellerEmailOtp(this.email.trim()).subscribe({
       next: () => {
         this.sendingOtp = false;
         this.otpSent = true;
-        this.otpTimer = 270;
+        this.emailVerified = false;
+        this.otpTimer = 300;
+        this.otpCode = '';
         this.startTimer();
       },
       error: (err: any) => {
@@ -194,7 +288,7 @@ export class Step1IdentityComponent implements OnInit {
         this.otpSent = false;
         clearInterval(this.otpInterval);
         this.otpTimer = 0;
-        this.errors.mobile = err?.error?.message || 'Failed to send OTP. Please try again.';
+        this.errors.email = err?.error?.message || 'The verification code could not be sent. Seller details were not saved.';
       }
     });
   }
@@ -203,7 +297,14 @@ export class Step1IdentityComponent implements OnInit {
     clearInterval(this.otpInterval);
     this.otpInterval = setInterval(() => {
       this.otpTimer--;
-      if (this.otpTimer <= 0) clearInterval(this.otpInterval);
+      if (this.otpTimer <= 0) {
+        clearInterval(this.otpInterval);
+        this.otpSent = false;
+        this.emailVerified = false;
+        this.verifiedEmail = '';
+        this.errors.email = 'The verification code has expired. Seller details were not saved. Request a new code.';
+        this.errors.otp = this.errors.email;
+      }
     }, 1000);
   }
 
@@ -214,23 +315,31 @@ export class Step1IdentityComponent implements OnInit {
   }
 
   verifyOtp() {
+    if (this.otpTimer <= 0) {
+      this.errors.otp = 'The verification code has expired. Seller details were not saved. Request a new code.';
+      this.emailVerified = false;
+      return;
+    }
     if (!this.otpCode || this.otpCode.length < 6) {
       this.errors.otp = 'Please enter a valid 6-digit OTP.';
       return;
     }
-    this.authService.verifyOtp({ mobile: this.mobile, otp: this.otpCode }).subscribe({
+    this.authService.verifySellerEmailOtp(this.email.trim(), this.otpCode).subscribe({
       next: () => {
-        this.mobileVerified = true;
+        this.emailVerified = true;
+        this.verifiedEmail = this.email.trim().toLowerCase();
         this.otpSent = false;
-        clearInterval(this.otpInterval);
+        this.errors.otp = '';
       },
-      error: () => {
+      error: (err: any) => {
+        this.emailVerified = false;
         this.otpAttempts++;
-        if (this.otpAttempts >= 3) {
-          this.errors.otp = 'Too many incorrect attempts. Please request a new OTP.';
+        const message = err?.error?.message || 'The verification code is not valid. Seller details were not saved.';
+        this.errors.otp = message;
+        if (message.includes('Request a new code') || message.includes('expired')) {
           this.otpSent = false;
-        } else {
-          this.errors.otp = 'Invalid OTP. Please try again.';
+          clearInterval(this.otpInterval);
+          this.otpTimer = 0;
         }
       }
     });
@@ -241,13 +350,6 @@ export class Step1IdentityComponent implements OnInit {
     this.otpAttempts = 0;
     this.errors.otp = '';
     this.sendOtp();
-  }
-
-  onMobileChange() {
-    if (this.mobileVerified) {
-      this.mobileVerified = false;
-      this.otpSent = false;
-    }
   }
 
   // --- Validation ---
@@ -263,7 +365,8 @@ export class Step1IdentityComponent implements OnInit {
     const base = !!this.selectedEntityType &&
            !!this.fullName &&
            !!this.email && this.isValidEmail(this.email) &&
-           this.mobileVerified &&
+           this.emailVerified &&
+           !this.phoneFormatError() &&
            !!this.state && !!this.district && !!this.village && !!this.pincode &&
            !this.isSubmitting;
 
@@ -281,7 +384,9 @@ export class Step1IdentityComponent implements OnInit {
     if (!this.fullName) this.errors.fullName = 'Full Name is required.';
     if (!this.email) this.errors.email = 'Email Address is required.';
     else if (!this.isValidEmail(this.email)) this.errors.email = 'Please enter a valid email address.';
-    if (!this.mobileVerified) this.errors.mobile = 'Mobile number must be verified via OTP.';
+    const phoneError = this.phoneFormatError();
+    if (phoneError) this.errors.mobile = phoneError;
+    if (!this.emailVerified) this.errors.email = this.errors.email || 'Verify the email code before saving the seller details.';
     if (!this.state) this.errors.state = 'Please select your State.';
     if (!this.district) this.errors.district = 'Please select your District.';
     if (!this.village) this.errors.village = 'Village is required.';
@@ -318,15 +423,16 @@ export class Step1IdentityComponent implements OnInit {
     const signupData = {
       name: this.fullName.trim(),
       userName: this.username.trim(),
-      email: this.email,
-      phone: this.mobile,
+      email: this.email.trim(),
+      phone: this.mobile.replace(/\D/g, ''),
+      countryCode: this.countryCode,
       password: this.password,
       state: this.getStateName(),
       district: this.district,
       village: this.village,
       pin_code: this.pincode,
       sellerIdentity: this.selectedEntityType,
-      mobileVerified: this.mobileVerified
+      mobileVerified: false
     };
 
     this.authService.registerSeller(signupData).subscribe({
@@ -344,7 +450,7 @@ export class Step1IdentityComponent implements OnInit {
         }
         this.authService.setSellerName(this.fullName.trim());
         this.authService.setSellerEmail(this.email);
-        this.authService.setSellerPhone(this.mobile);
+        this.authService.setSellerPhone(this.countryCode + this.mobile.replace(/\D/g, ''));
         this.authService.setRole('SELLER');
         this.isExistingSeller = true;
         this.isSubmitting = false;
@@ -373,9 +479,10 @@ export class Step1IdentityComponent implements OnInit {
     const data = {
       entityType: this.selectedEntityType,
       fullName: this.fullName,
-      email: this.email,
-      mobile: this.mobile,
-      mobileVerified: this.mobileVerified,
+      email: this.email.trim(),
+      mobile: this.mobile.replace(/\D/g, ''),
+      countryCode: this.countryCode,
+      mobileVerified: false,
       state: this.getStateName(),
       district: this.district,
       village: this.village,

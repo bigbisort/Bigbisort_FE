@@ -42,9 +42,34 @@
           <label>Email Address <span class="required">*</span></label>
           <div class="input-with-icon">
             <span class="icon">✉️</span>
-            <input type="email" [(ngModel)]="email" placeholder="Email Address" [class.error]="errors.email" />
+            <input type="email" [(ngModel)]="email" placeholder="Email Address" [class.error]="errors.email"
+                   (ngModelChange)="onEmailChange()" />
           </div>
           <div *ngIf="errors.email" class="error-msg">{{ errors.email }}</div>
+          <div class="email-otp-actions">
+            <button *ngIf="!emailVerified" type="button" class="btn-verify" (click)="sendOtp()"
+                    [disabled]="!isValidEmail(email) || sendingOtp || (otpSent && otpTimer > 0)">
+              {{ sendingOtp ? 'Sending…' : 'Send verification code' }}
+            </button>
+            <span *ngIf="emailVerified" class="verified-badge">✅ Email verified</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="otpSent && !emailVerified" class="otp-section">
+        <div class="otp-title">Enter the code sent to your email</div>
+        <div class="otp-hint">A 6-digit verification code was sent to your email. It expires in 5 minutes. Seller details are saved only after this code is verified.</div>
+        <input type="text" class="otp-input" [(ngModel)]="otpCode" maxlength="6" placeholder="● ● ● ● ● ●" />
+        <div *ngIf="errors.otp" class="error-msg" style="margin-top: 8px;">{{ errors.otp }}</div>
+        <div style="text-align: right; margin-top: 12px;">
+          <button type="button" class="btn-verify" (click)="verifyOtp()" [disabled]="otpTimer <= 0">Verify code</button>
+        </div>
+        <div class="otp-actions">
+          <div class="resend-link">
+            Didn't receive it?
+            <a (click)="resendOtp()" [style.opacity]="otpTimer > 0 ? 0.5 : 1">Resend code</a>
+          </div>
+          <div class="timer">{{ timerDisplay }}</div>
         </div>
       </div>
 
@@ -52,38 +77,14 @@
       <div class="form-row">
         <div class="form-group">
           <label>Mobile Number <span class="required">*</span></label>
-          <div style="display: flex; gap: 10px;">
-            <input type="text" [(ngModel)]="mobile" placeholder="10-digit mobile number" 
-                   maxlength="10" (ngModelChange)="onMobileChange()" 
-                   [readonly]="otpSent" [class.error]="errors.mobile" 
-                   style="flex: 1;" />
-            <button *ngIf="!mobileVerified && !otpSent" class="btn-verify" (click)="sendOtp()"
-                    [disabled]="!mobile || mobile.length !== 10 || sendingOtp">
-              {{ sendingOtp ? 'Sending…' : 'Verify via OTP' }}
-            </button>
-            <span *ngIf="mobileVerified" class="verified-badge">
-              ✅ Verified ✓
-            </span>
+          <div class="phone-row">
+            <select [(ngModel)]="countryCode" (ngModelChange)="onPhoneChange()" [class.error]="errors.mobile">
+              <option *ngFor="let code of countryCodes" [value]="code.code">{{ code.code }}</option>
+            </select>
+            <input type="text" [(ngModel)]="mobile" placeholder="Mobile number"
+                   maxlength="11" (ngModelChange)="onPhoneChange()" [class.error]="errors.mobile" />
           </div>
           <div *ngIf="errors.mobile" class="error-msg">{{ errors.mobile }}</div>
-        </div>
-      </div>
-
-      <!-- OTP Section -->
-      <div *ngIf="otpSent && !mobileVerified" class="otp-section">
-        <div class="otp-title">🔒 Enter OTP sent to your mobile number</div>
-        <div class="otp-hint">A 6-digit verification code has been sent to your registered mobile number.</div>
-        <input type="text" class="otp-input" [(ngModel)]="otpCode" maxlength="6" placeholder="● ● ● ● ● ●" />
-        <div *ngIf="errors.otp" class="error-msg" style="margin-top: 8px;">{{ errors.otp }}</div>
-        <div style="text-align: right; margin-top: 12px;">
-          <button class="btn-verify" (click)="verifyOtp()">Verify</button>
-        </div>
-        <div class="otp-actions">
-          <div class="resend-link">
-            Didn't receive it? 
-            <a (click)="resendOtp()" [style.opacity]="otpTimer > 0 ? 0.5 : 1">Resend OTP</a>
-          </div>
-          <div class="timer">{{ timerDisplay }}</div>
         </div>
       </div>
 
@@ -238,7 +239,8 @@
             <span *ngIf="!selectedEntityType">Seller Type</span>
             <span *ngIf="!fullName">Full Name</span>
             <span *ngIf="!email || !isValidEmail(email)">Valid Email</span>
-            <span *ngIf="!mobileVerified">Mobile Verification</span>
+            <span *ngIf="isValidEmail(email) && !emailVerified">Email verification</span>
+            <span *ngIf="phoneFormatError()">Valid mobile number</span>
             <span *ngIf="!isExistingSeller && !username">Username</span>
             <span *ngIf="!isExistingSeller && !password">Password</span>
             <span *ngIf="!isExistingSeller && password && !isStrongPassword(password)">Stronger Password</span>

@@ -6,10 +6,13 @@
     <!-- Right: User -->
     <div class="user-area">
       <span>{{ buyerName }}</span>
-      <div class="user-menu-wrapper">
+      <div class="user-menu-wrapper" (click)="$event.stopPropagation()">
         <img class="user-avatar" src="https://www.svgrepo.com/show/506800/avatar.svg" alt="User" (click)="toggleUserMenu()" />
         <div class="user-dropdown" *ngIf="showUserMenu">
-          <button class="logout-option" (click)="logout()">
+          <button type="button" class="logout-option" (click)="openProfile()">
+            <i class="bi bi-person"></i> User profile
+          </button>
+          <button type="button" class="logout-option" (click)="logout()">
             <i class="bi bi-box-arrow-right"></i> Logout
           </button>
         </div>

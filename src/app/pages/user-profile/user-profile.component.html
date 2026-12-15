@@ -1,0 +1,101 @@
+<section class="profile-page">
+  <header class="page-head">
+    <h2>User profile</h2>
+    <p>Personal details and access for this signed-in account. Products and orders are not shown here.</p>
+  </header>
+
+  <p class="state" *ngIf="loading">Loading your profile…</p>
+  <p class="state error" *ngIf="loadError">{{ loadError }}</p>
+
+  <div class="columns" *ngIf="profile">
+    <article class="card">
+      <h3>Personal information</h3>
+      <p class="hint">The password is stored securely and is not shown. Change it in the section below.</p>
+      <dl *ngIf="profile.fields.length">
+        <div *ngFor="let field of profile.fields">
+          <dt>{{ field.label }}</dt>
+          <dd>{{ field.value }}</dd>
+        </div>
+      </dl>
+      <p class="hint" *ngIf="!profile.fields.length">No personal details are stored for this account.</p>
+    </article>
+
+    <article class="card">
+      <h3>Access</h3>
+      <p class="role">{{ profile.role }}</p>
+      <ul>
+        <li *ngFor="let item of profile.privileges">
+          <i class="bi bi-check-circle-fill"></i>
+          <span>{{ item }}</span>
+        </li>
+      </ul>
+    </article>
+  </div>
+
+  <article class="card password-card" *ngIf="profile">
+    <h3>Change password</h3>
+    <p class="hint">The new password must be different from the current one. It needs at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character (@ # $ % ^ &amp; + =).</p>
+    <p class="hint">A verification code is sent to your email. Choose Verify code first. Save password stays off until that code is verified, and it expires after 5 minutes. A wrong or expired code leaves the password unchanged.</p>
+
+    <div class="password-grid">
+      <label>
+        Current password
+        <span class="password-field">
+          <input [type]="showCurrent ? 'text' : 'password'" name="currentPassword" autocomplete="current-password"
+                 [(ngModel)]="currentPassword" [disabled]="codeSent"
+                 (input)="onCurrentEdited()" (blur)="checkCurrentPassword()" />
+          <button type="button" class="eye" (click)="showCurrent = !showCurrent" [attr.aria-label]="showCurrent ? 'Hide current password' : 'Show current password'">
+            <i class="bi" [class.bi-eye]="!showCurrent" [class.bi-eye-slash]="showCurrent"></i>
+          </button>
+        </span>
+        <p class="field-error" *ngIf="currentPasswordError">{{ currentPasswordError }}</p>
+      </label>
+      <label>
+        New password
+        <span class="password-field">
+          <input [type]="showNew ? 'text' : 'password'" name="newPassword" autocomplete="new-password"
+                 [(ngModel)]="newPassword" [disabled]="codeSent" />
+          <button type="button" class="eye" (click)="showNew = !showNew" [attr.aria-label]="showNew ? 'Hide new password' : 'Show new password'">
+            <i class="bi" [class.bi-eye]="!showNew" [class.bi-eye-slash]="showNew"></i>
+          </button>
+        </span>
+        <p class="field-error" *ngIf="newPasswordError">{{ newPasswordError }}</p>
+      </label>
+      <label>
+        Confirm new password
+        <span class="password-field">
+          <input [type]="showConfirm ? 'text' : 'password'" name="confirmPassword" autocomplete="new-password"
+                 [(ngModel)]="confirmPassword" [disabled]="codeSent" />
+          <button type="button" class="eye" (click)="showConfirm = !showConfirm" [attr.aria-label]="showConfirm ? 'Hide confirm password' : 'Show confirm password'">
+            <i class="bi" [class.bi-eye]="!showConfirm" [class.bi-eye-slash]="showConfirm"></i>
+          </button>
+        </span>
+        <p class="field-error" *ngIf="confirmPasswordError">{{ confirmPasswordError }}</p>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="primary" (click)="sendCode()" [disabled]="!canSendCode">
+        {{ sending ? 'Sending code…' : 'Send verification code' }}
+      </button>
+      <button type="button" class="text-action" *ngIf="codeSent" (click)="editPasswords()">Use a different password</button>
+    </div>
+
+    <div class="otp" *ngIf="codeSent">
+      <label>
+        Email verification code
+        <input type="text" name="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" [(ngModel)]="otp" (input)="onOtpChange()" />
+      </label>
+      <p class="clock">Code expires in {{ otpClock }}</p>
+      <button type="button" class="primary" (click)="verifyCode()" [disabled]="verifying || codeVerified || secondsLeft <= 0 || !otp.trim()">
+        {{ verifying ? 'Verifying…' : (codeVerified ? 'Code verified' : 'Verify code') }}
+      </button>
+      <button type="button" class="primary" (click)="savePassword()" [disabled]="!codeVerified || saving || secondsLeft <= 0">
+        {{ saving ? 'Saving…' : 'Save password' }}
+      </button>
+    </div>
+
+    <p class="state error" *ngIf="formError">{{ formError }}</p>
+    <p class="state ok" *ngIf="notice">{{ notice }}</p>
+  </article>
+</section>

@@ -107,6 +107,14 @@ export class AuthService {
     return this.http.post(url, { phoneNumber: '+91' + data.mobile, code: data.otp });
   }
 
+  sendSellerEmailOtp(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/auth/seller/email-otp`, { email });
+  }
+
+  verifySellerEmailOtp(email: string, otp: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/auth/seller/email-otp/verify`, { email, otp });
+  }
+
   // ✅ ROLE HANDLING
   // sessionStorage (not localStorage): auth state must be isolated per browser tab, not
   // shared across the whole origin — otherwise logging in as a different role in one tab

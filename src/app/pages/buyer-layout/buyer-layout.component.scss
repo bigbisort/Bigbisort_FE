@@ -217,6 +217,8 @@ nav {
 }
 
 .topbar {
+  position: relative;
+  z-index: 50;
   height: 68px;
   min-height: 68px;
   background: #1E3B23;
@@ -326,7 +328,7 @@ nav {
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  min-width: 140px;
+  min-width: 180px;
   overflow: hidden;
   z-index: 10;
 }
@@ -349,6 +351,10 @@ nav {
   &:hover {
     background: var(--forest-light);
     color: var(--forest);
+  }
+
+  & + & {
+    border-top: 1px solid var(--line);
   }
 }
 

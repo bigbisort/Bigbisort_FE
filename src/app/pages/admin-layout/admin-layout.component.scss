@@ -248,6 +248,7 @@ $border-light: #e8e0d4;
 }
 
 .topbar-right {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -377,7 +378,7 @@ $border-light: #e8e0d4;
   background: $white;
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-  min-width: 140px;
+  min-width: 180px;
   overflow: hidden;
   z-index: 10;
 }
@@ -400,6 +401,10 @@ $border-light: #e8e0d4;
   &:hover {
     background: $cream-bg;
     color: $dark-green;
+  }
+
+  & + & {
+    border-top: 1px solid $border-light;
   }
 }
 

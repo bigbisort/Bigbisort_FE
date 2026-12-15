@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
 
@@ -59,7 +59,18 @@ export class AdminLayoutComponent {
     this.showUserMenu = !this.showUserMenu;
   }
 
+  @HostListener('document:click')
+  closeUserMenu(): void {
+    this.showUserMenu = false;
+  }
+
+  openProfile(): void {
+    this.showUserMenu = false;
+    this.router.navigate(['/admin/profile']);
+  }
+
   logout(): void {
+    this.showUserMenu = false;
     this.auth.logout();
     this.router.navigate(['/login']);
   }
