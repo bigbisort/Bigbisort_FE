@@ -93,6 +93,12 @@ export class SellerDashboardComponent implements OnInit {
      return '-';
   }
   
+  buyerLabel(product: any): string {
+    const count = Number(product?.interestedBuyers ?? 0);
+    const buyers = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
+    return buyers === 1 ? '1 Buyer' : `${buyers} Buyers`;
+  }
+
   getQuantityText(product: any): string {
     if (product.varietiesList && product.varietiesList.length > 0) {
        const v = product.varietiesList[0];

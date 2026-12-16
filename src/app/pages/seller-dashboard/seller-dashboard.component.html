@@ -62,7 +62,7 @@
               </div>
             </td>
             <td>{{getVarietyText(product)}}</td>
-            <td>10 Buyers</td>
+            <td>{{buyerLabel(product)}}</td>
             <td>
               <span class="status-badge" [ngClass]="getStatusClass(getStatus(product))">
                 {{getStatus(product)}}
